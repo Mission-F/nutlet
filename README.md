@@ -7,6 +7,21 @@ It uses about **1 MB of RAM**. The page and its charts are drawn by your browser
 
 ![Nutlet overview](docs/overview.jpg)
 
+## The idea: light *and* complete
+
+Nutlet was built around two goals that usually pull in opposite directions:
+
+1. **Lightness.** A UPS monitor runs 24/7 on the same box it protects, so it should cost practically nothing: about 1 MB of RAM, no runtime, no database, no build step.
+2. **Completeness.** Being small is not an excuse to show less. Every variable your UPS reports is there, along with:
+   - history and charts;
+   - events;
+   - the shutdown plan;
+   - connected clients;
+   - a battery test that gives a clear answer;
+   - an interface you can understand without knowing NUT.
+
+The trick is to split the work. The server only collects numbers, and your browser does the drawing.
+
 ## Why
 
 Most NUT web interfaces need Node.js, Python, PHP or a database, which means 100+ MB of RAM just to show a handful of numbers.

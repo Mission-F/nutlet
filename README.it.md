@@ -7,6 +7,21 @@ Usa circa **1 MB di RAM**: la pagina e i grafici li disegna il tuo browser, non 
 
 ![Nutlet](docs/overview.jpg)
 
+## L'idea: leggero *e* completo
+
+Nutlet nasce da due obiettivi che di solito si escludono a vicenda:
+
+1. **Leggerezza.** Un monitor per l'UPS resta acceso 24 ore su 24 sulla stessa macchina che protegge, quindi deve costare praticamente nulla: circa 1 MB di RAM, nessun runtime, nessun database, nessuna compilazione.
+2. **Completezza.** Essere piccolo non è una scusa per mostrare meno. Ci sono tutti i dati che l'UPS comunica, e in più:
+   - storico e grafici;
+   - eventi;
+   - piano di spegnimento;
+   - computer collegati;
+   - un test batteria con un esito chiaro;
+   - un'interfaccia comprensibile anche senza conoscere NUT.
+
+Il trucco è dividere il lavoro: il server raccoglie solo i numeri, il browser disegna.
+
 ## Perché
 
 La maggior parte dei pannelli per NUT richiede Node.js, Python, PHP o un database: oltre 100 MB di RAM per mostrare pochi numeri.
