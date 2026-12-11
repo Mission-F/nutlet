@@ -11,10 +11,12 @@
   --bg:#0b0f17;--bg2:#111827;--card:#151c2b;--card2:#1b2436;--line:#263149;--txt:#e6ebf5;--mut:#8a96ad;
   --ok:#34d399;--warn:#fbbf24;--bad:#f87171;--info:#60a5fa;--vio:#a78bfa;--cyan:#22d3ee;--pink:#f472b6;
   --shadow:0 10px 30px rgba(0,0,0,.35);--r:18px;
+  --fGrid:#60a5fa;--fOut:#a78bfa;--fChg:#34d399;--fDis:#fbbf24;--fByp:#fb923c;
 }
 html[data-theme=light]{
   --bg:#eef2f8;--bg2:#e6ebf4;--card:#ffffff;--card2:#f5f7fb;--line:#dde3ee;--txt:#0f172a;--mut:#5b6780;
   --shadow:0 8px 24px rgba(15,23,42,.08);
+  --fGrid:#3b82f6;--fOut:#8b5cf6;--fChg:#10b981;--fDis:#f59e0b;--fByp:#f97316;
 }
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
@@ -63,10 +65,21 @@ h1{font-size:20px;margin:0;letter-spacing:.2px}
 .pf .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;fill:var(--mut);text-transform:uppercase}
 .pf .val{font-size:20px;font-weight:700}
 .pf .sub{font-size:12.5px;fill:var(--mut)}
-.pf .node{transition:stroke .4s}
-.pf .track{fill:none;stroke:var(--line);stroke-width:7;stroke-linecap:round}
-.pf .glow{fill:none;stroke-width:7;stroke-linecap:round;opacity:.35}
-.pf .dead{fill:none;stroke-width:4;stroke-dasharray:3 9;stroke-linecap:round;opacity:.8}
+.pf .track{fill:none;stroke:var(--line);stroke-width:6;stroke-linecap:round;opacity:.8}
+.pf .bed{fill:none;stroke-width:6;stroke-linecap:round;opacity:.22}
+.pf .beam{fill:none;stroke-width:4;stroke-linecap:round}
+.pf .dead{fill:none;stroke-width:4;stroke-linecap:round;opacity:.35}
+.pf .orbit{fill:none;stroke-width:2.4;stroke-linecap:round;opacity:.6}
+.pf .pill rect{fill:var(--card);stroke-width:1.4}
+.pf .pill text{font-size:12.5px;font-weight:700}
+#stCard{position:relative;overflow:hidden}
+#stCard>*{position:relative;z-index:1}
+#stCard::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;transition:opacity .8s;opacity:.9;
+  background:radial-gradient(520px 300px at 0% 0%,var(--mood1,transparent),transparent 70%),radial-gradient(460px 280px at 100% 100%,var(--mood2,transparent),transparent 70%)}
+#stCard[data-mood=ok]{--mood1:rgba(16,185,129,.13);--mood2:rgba(59,130,246,.08)}
+#stCard[data-mood=info]{--mood1:rgba(59,130,246,.13);--mood2:rgba(16,185,129,.08)}
+#stCard[data-mood=warn]{--mood1:rgba(245,158,11,.16);--mood2:rgba(239,68,68,.07)}
+#stCard[data-mood=bad]{--mood1:rgba(239,68,68,.15);--mood2:rgba(239,68,68,.05)}
 @media (max-width:560px){.pf .lbl{font-size:17px}.pf .val{font-size:27px}.pf .sub{font-size:17px}}
 .gauge{display:flex;flex-direction:column;align-items:center}
 .gauge svg{width:100%;max-width:210px;height:auto}
@@ -116,6 +129,15 @@ footer{margin-top:26px;color:var(--mut);font-size:12px;text-align:center}
 footer a{color:var(--mut)}
 .muted{color:var(--mut)}
 .hide{display:none!important}
+.gear{display:inline-grid;place-items:center;padding:8px 10px}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.35);backdrop-filter:blur(4px)}
+.sheet{width:100%;max-width:420px}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;margin-top:4px}
+.sw input{width:18px;height:18px;accent-color:var(--ok)}
+.fld{display:block;font-size:12.5px;color:var(--mut);margin:0 0 10px}
+.fld input{display:block;width:100%;margin-top:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font:inherit;font-size:14px}
+.setmsg{min-height:18px;font-size:13px;margin:4px 0 12px}
+.row-end{display:flex;justify-content:flex-end;gap:10px}
 </style>
 </head>
 <body>
@@ -130,18 +152,19 @@ footer a{color:var(--mut)}
     <span class="pill"><span class="dot" id="liveDot"></span><span id="liveTxt">…</span></span>
     <button class="btn" id="langBtn">EN/IT</button>
     <button class="btn" id="themeBtn">◐</button>
+    <button class="btn gear hide" id="gearBtn" aria-label="settings"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg></button>
   </header>
 
   <div class="banner" id="banner"></div>
 
   <section class="grid g-hero">
-    <div class="card">
+    <div class="card" id="stCard">
       <h2><span data-t="status"></span> <span class="r muted" id="since"></span></h2>
       <div class="status">
         <div class="big" id="stIcon"></div>
         <div><h3 id="stTitle">—</h3><p id="stDesc">—</p></div>
       </div>
-      <div class="pf"><svg id="pf" viewBox="0 0 640 345" role="img" aria-label="power flow"></svg></div>
+      <div class="pf"><svg id="pf" viewBox="0 0 640 340" role="img" aria-label="power flow"></svg></div>
     </div>
     <div class="card" id="planCard">
       <h2><span data-t="autoShutdown"></span> <span class="r muted" data-t="ifPowerFails"></span></h2>
@@ -206,6 +229,20 @@ footer a{color:var(--mut)}
   <footer><span data-t="footer"></span> · <a href="data/now.json">now.json</a> · <a href="data/history.csv">history.csv</a> · <a href="data/metrics.txt">Prometheus</a> · <a href="https://github.com/Mission-F/nutlet" target="_blank" rel="noopener">Nutlet</a></footer>
 </div>
 
+<div class="modal hide" id="setModal" role="dialog" aria-modal="true">
+  <div class="card sheet">
+    <h2><span data-t="setTitle"></span></h2>
+    <label class="sw"><input type="checkbox" id="setOn"><span data-t="setLogin"></span></label>
+    <p class="muted" style="font-size:12.5px;margin:6px 0 14px" data-t="setNote"></p>
+    <div id="setFields">
+      <label class="fld"><span data-t="setUser"></span><input id="setUser" autocomplete="username" maxlength="32"></label>
+      <label class="fld"><span data-t="setPass"></span><input id="setPass" type="password" autocomplete="new-password" maxlength="128"></label>
+      <label class="fld"><span data-t="setPass2"></span><input id="setPass2" type="password" autocomplete="new-password" maxlength="128"></label>
+    </div>
+    <p id="setMsg" class="setmsg"></p>
+    <div class="row-end"><button class="btn" id="setCancel" data-t="cancel"></button><button class="btn big ok" id="setSave" data-t="save"></button></div>
+  </div>
+</div>
 <script>
 "use strict";
 // ================= translations =================
@@ -225,7 +262,11 @@ var I18N = {
     chargeLbl: "charge", chargeEst: "estimated from voltage", driverGuess: "driver guess, not reliable: the dashboard uses the voltage estimate", ofMax: "of maximum power", wOf: "≈ {0} W of {1} W",
     tIn: "Mains input", tOut: "Output", tFreq: "Frequency", tPower: "Estimated power", tBatt: "Battery", tRun: "Runtime",
     nominal: "nominal {0}", regulated: "regulated by the UPS", pctOf: "{0}% of {1} W", estByUps: "estimated by the UPS", notReported: "not reported by this UPS", na: "n/a",
-    battSupplying: "powering the load", absent: "no power", testing: "test in progress", charging: "charging", floatCharge: "float charge", perCell: "per cell · total {0}",
+    battSupplying: "powering the load", setTitle: "Access", setLogin: "Require username and password", setNote: "Off by default. When on, the browser asks for these credentials to open the dashboard. Forgot them? Delete the .auth file in the data folder and restart the container.",
+    setUser: "Username", setPass: "Password (at least 6 characters)", setPass2: "Repeat password", cancel: "Cancel", save: "Save",
+    setErrUser: "Username: letters, numbers, dot, dash or underscore only.", setErrPass: "The password must be at least 6 characters.", setErrMatch: "The passwords do not match.",
+    setOkOn: "Saved. Reloading: your browser will ask for the username and password.", setOkOff: "Saved: login turned off.", setErr: "Could not save ({0}).", setNow: "Currently on for user \"{0}\".",
+    absent: "no power", pillTest: "test", pillChg: "charging", testing: "test in progress", charging: "charging", floatCharge: "float charge", perCell: "per cell · total {0}",
     model: "Model", type: "Type", firmware: "Firmware", driver: "Driver", beeper: "Beeper", upsDelays: "UPS delays", nomCurrent: "Nominal current",
     onlineDC: "Online double conversion", beeperOn: "enabled", beeperOff: "muted", delays: "shutdown {0} s · restart {1} s",
     connected: "connected", none: "none", noClients: "No computer connected to the NUT server", noResults: "No results", noEvents: "No events yet",
@@ -265,7 +306,11 @@ var I18N = {
     chargeLbl: "carica", chargeEst: "stimata dalla tensione", driverGuess: "stima del driver, non affidabile: il pannello usa la stima dalla tensione", ofMax: "della potenza massima", wOf: "≈ {0} W su {1} W",
     tIn: "Rete in ingresso", tOut: "Uscita", tFreq: "Frequenza", tPower: "Potenza stimata", tBatt: "Batteria", tRun: "Autonomia",
     nominal: "nominale {0}", regulated: "stabilizzata dall'UPS", pctOf: "{0}% di {1} W", estByUps: "stimata dall'UPS", notReported: "l'UPS non la comunica", na: "n.d.",
-    battSupplying: "sta alimentando il carico", absent: "assente", testing: "test in corso", charging: "in carica", floatCharge: "in mantenimento (carica)", perCell: "per elemento · totale {0}",
+    battSupplying: "sta alimentando il carico", setTitle: "Accesso", setLogin: "Richiedi nome utente e password", setNote: "Spento di default. Se lo attivi, il browser chiede queste credenziali per aprire il pannello. Le hai dimenticate? Cancella il file .auth nella cartella dei dati e riavvia il container.",
+    setUser: "Nome utente", setPass: "Password (almeno 6 caratteri)", setPass2: "Ripeti la password", cancel: "Annulla", save: "Salva",
+    setErrUser: "Nome utente: solo lettere, numeri, punto, trattino o trattino basso.", setErrPass: "La password deve avere almeno 6 caratteri.", setErrMatch: "Le due password non coincidono.",
+    setOkOn: "Salvato. Ricarico: il browser ti chiederà nome utente e password.", setOkOff: "Salvato: login disattivato.", setErr: "Impossibile salvare ({0}).", setNow: "Ora è attivo per l'utente \"{0}\".",
+    absent: "assente", pillTest: "test", pillChg: "in carica", testing: "test in corso", charging: "in carica", floatCharge: "in mantenimento (carica)", perCell: "per elemento · totale {0}",
     model: "Modello", type: "Tipo", firmware: "Firmware", driver: "Driver", beeper: "Cicalino", upsDelays: "Ritardi UPS", nomCurrent: "Corrente nominale",
     onlineDC: "Online a doppia conversione", beeperOn: "attivo", beeperOff: "silenziato", delays: "spegnimento {0} s · riaccensione {1} s",
     connected: "collegato", none: "nessuno", noClients: "Nessun computer collegato al server NUT", noResults: "Nessun risultato", noEvents: "Nessun evento ancora",
@@ -394,12 +439,47 @@ function applyStatic() {
   $("themeBtn").title = t("theme");
   $("langBtn").textContent = LANG === "it" ? "EN" : "IT";
   $("testCard").classList.toggle("hide", !CFG.tests);
+  $("gearBtn").classList.toggle("hide", CFG.settings === false);
   buildRanges();
 }
 
 // ---------- theme / language ----------
 var theme = localStorage.getItem("upsTheme") || "light";
 document.documentElement.setAttribute("data-theme", theme);
+// ---------- settings: optional login ----------
+function setMsg(txt, bad) { var m = $("setMsg"); m.textContent = txt || ""; m.style.color = bad ? "var(--bad)" : "var(--ok)"; }
+function setSync() { $("setFields").style.opacity = $("setOn").checked ? 1 : .4; ["setUser", "setPass", "setPass2"].forEach(function (k) { $(k).disabled = !$("setOn").checked; }); }
+function b64(s) { return btoa(unescape(encodeURIComponent(s))); }
+$("gearBtn").onclick = function () {
+  setMsg(""); $("setPass").value = $("setPass2").value = "";
+  $("setModal").classList.remove("hide");
+  fetch("cgi-bin/auth.cgi", {cache: "no-store"}).then(function (r) { return r.json(); }).then(function (d) {
+    $("setOn").checked = !!d.enabled; $("setUser").value = d.user || ""; setSync();
+    if (d.enabled) { $("setMsg").style.color = "var(--mut)"; $("setMsg").textContent = t("setNow", [d.user]); }
+  }).catch(function () { setSync(); });
+};
+$("setOn").onchange = setSync;
+$("setCancel").onclick = function () { $("setModal").classList.add("hide"); };
+$("setModal").onclick = function (e) { if (e.target === this) this.classList.add("hide"); };
+$("setSave").onclick = function () {
+  var on = $("setOn").checked, u = $("setUser").value.trim(), p1 = $("setPass").value, p2 = $("setPass2").value, body;
+  if (on) {
+    if (!/^[A-Za-z0-9._-]{1,32}$/.test(u)) return setMsg(t("setErrUser"), true);
+    if (p1.length < 6) return setMsg(t("setErrPass"), true);
+    if (p1 !== p2) return setMsg(t("setErrMatch"), true);
+    body = {enabled: true, user: b64(u), pass: b64(p1)};
+  } else body = {enabled: false};
+  $("setSave").disabled = true;
+  fetch("cgi-bin/auth.cgi", {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
+    .then(function (r) { return r.json(); }).then(function (d) {
+      $("setSave").disabled = false;
+      if (!d.ok) return setMsg(t("setErr", [d.code]), true);
+      setMsg(t(on ? "setOkOn" : "setOkOff"));
+      setTimeout(function () { location.reload(); }, 2200);
+    }).catch(function () { $("setSave").disabled = false; setMsg(t("setErr", ["network"]), true); });
+};
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("setModal").classList.add("hide"); });
+
 $("themeBtn").onclick = function () {
   theme = theme === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", theme);
@@ -609,10 +689,10 @@ function renderPlan() {
 // ---------- power flow diagram (solar-app style) ----------
 // Nodes: mains (left) -> UPS (centre) -> load (right), battery under the UPS.
 // Dots run along the lines in the direction the energy is moving.
-var PF = {grid: [80, 130], ups: [320, 130], load: [560, 130], bat: [320, 285], R: 46, RU: 56};
+var PF = {grid: [92, 140], ups: [320, 140], load: [548, 140], bat: [320, 292], R: 44, RU: 54};
 var PATHS = {
-  grid: "M128 130 H262", load: "M378 130 H512", bat: "M320 188 V237",
-  bypass: "M104 90 C 170 -5, 470 -5, 536 90"
+  grid: "M136 140 H266", load: "M374 140 H504", bat: "M320 194 V248",
+  bypass: "M110 100 C 180 10, 460 10, 530 100"
 };
 var ICON = {
   grid: '<path d="M12 2 7.5 22M12 2l4.5 20M5 7h14M6.5 12h11M8 17h8M8 7l4 5 4-5M6.5 12l5.5 5 5.5-5" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>',
@@ -623,86 +703,110 @@ function pfIcon(name, c, col, size) {
   var s = (size || 34) / 24;
   return '<g transform="translate(' + (c[0] - 12 * s) + "," + (c[1] - 12 * s) + ") scale(" + s + ')" style="stroke:' + col + ";fill:" + col + '">' + ICON[name] + "</g>";
 }
-function pfBattery(c, col, chg) {
-  var w = 44, h = 22, x = c[0] - w / 2 - 2, y = c[1] - h / 2, f = Math.max(0, Math.min(1, (chg == null ? 0 : chg) / 100));
-  var fc = chg == null ? "var(--mut)" : chg > 50 ? "var(--ok)" : chg > 20 ? "var(--warn)" : "var(--bad)";
-  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4" style="fill:none;stroke:' + col + ';stroke-width:2.2"/>' +
+function pfBattery(c, col) {
+  var w = 44, h = 22, x = c[0] - w / 2 - 2, y = c[1] - h / 2;
+  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5" style="fill:none;stroke:' + col + ';stroke-width:2.2"/>' +
     '<rect x="' + (x + w + 1) + '" y="' + (y + 6) + '" width="4" height="10" rx="1.5" style="fill:' + col + '"/>' +
-    '<rect id="pfBatFill" x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + ((w - 6) * f) + '" height="' + (h - 6) + '" rx="2" style="fill:' + fc + '"/>';
+    '<rect id="pfBatFill" x="' + (x + 3) + '" y="' + (y + 3) + '" width="0" height="' + (h - 6) + '" rx="2.5"/>';
 }
-function pfDots(id, col, dur, reverse, n) {
-  var out = "";
-  n = n || 4;
-  for (var i = 0; i < n; i++) {
-    out += '<circle r="5" style="fill:' + col + '"><animateMotion dur="' + dur + 's" repeatCount="indefinite" begin="-' + (dur * i / n).toFixed(2) + 's"' +
-      (reverse ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : "") + '><mpath href="#' + id + '"/></animateMotion></circle>';
-  }
-  return out;
+// One energy stream: a thin colored line with soft light "comets" gliding along it
+// (a repeating gradient that slides, so there are no dash ends or separate dots).
+var PF_AXIS = {pfGrid: [136, 140, "x"], pfLoad: [374, 140, "x"], pfBat: [320, 194, "y"], pfByp: [110, 40, "x"]};
+function pfStream(id, d, col, dur, reverse) {
+  var a = PF_AXIS[id], per = 120, g = id + "Lg", x0 = a[0], y0 = a[1];
+  var c = a[2] === "x" ? 'x1="' + x0 + '" y1="0" x2="' + (x0 + per) + '" y2="0"' : 'x1="0" y1="' + y0 + '" x2="0" y2="' + (y0 + per) + '"';
+  var mv = (reverse ? -per : per), to = a[2] === "x" ? mv + " 0" : "0 " + mv;
+  var t = (dur * per / 130).toFixed(2);
+  return '<linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" spreadMethod="repeat" ' + c + '>' +
+      (reverse
+        ? '<stop offset="0" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".06" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".12" style="stop-color:' + col + ';stop-opacity:1"/><stop offset=".55" style="stop-color:' + col + ';stop-opacity:0"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:0"/>'
+        : '<stop offset="0" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".45" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".88" style="stop-color:' + col + ';stop-opacity:1"/><stop offset=".94" style="stop-color:#fff;stop-opacity:.95"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:0"/>') +
+      '<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="' + to + '" dur="' + t + 's" repeatCount="indefinite"/></linearGradient>' +
+    '<path class="bed" style="stroke:' + col + '" d="' + d + '"/>' +
+    '<path class="beam" filter="url(#pfGlow)" style="stroke:url(#' + g + ')" d="' + d + '"/>';
+}
+function pfNode(c, r, col, on) {
+  var g = "pfG" + c[0] + "_" + c[1];
+  return '<radialGradient id="' + g + '" cx="50%" cy="35%" r="70%"><stop offset="0" style="stop-color:' + col + ';stop-opacity:.22"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:.04"/></radialGradient>' +
+    (on ? '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (r + 6) + '" style="fill:' + col + ';opacity:.10"/>' : "") +
+    '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" style="fill:var(--card)"/>' +
+    '<circle class="node" cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" style="fill:url(#' + g + ');stroke:' + col + ';stroke-width:2.5"/>';
+}
+function pfPill(id, x, y) {
+  return '<g id="' + id + '" class="pill" transform="translate(' + x + ',' + y + ')"><rect x="-30" y="-12" width="60" height="24" rx="12"/><text text-anchor="middle" y="4.5"></text></g>';
+}
+function pfSetPill(id, text, col) {
+  var g = $(id); if (!g) return;
+  g.style.display = text ? "" : "none"; if (!text) return;
+  var tx = g.querySelector("text"), r = g.querySelector("rect");
+  tx.textContent = text; tx.style.fill = col;
+  var w = Math.max(44, tx.getComputedTextLength() + 22);
+  r.setAttribute("x", -w / 2); r.setAttribute("width", w); r.style.stroke = col;
 }
 var pfKey = "";
 function renderFlow(ok, st, v) {
-  var ob = has(st, "OB"), cal = has(st, "CAL"), byp = has(st, "BYPASS"), chrg = has(st, "CHRG"), off = has(st, "OFF");
+  var ob = has(st, "OB"), cal = has(st, "CAL"), byp = has(st, "BYPASS"), chrg = has(st, "CHRG"), off = has(st, "OFF"), lb = has(st, "LB");
   var vin = num(v["input.voltage"]), ld = num(v["ups.load"]), chg = charge(num(v["battery.charge"]), v["battery.voltage"], v).pct, pw = powerW(v);
   var gridOn = ok && !ob && !(vin != null && vin < 50);
   var batMode = !ok ? "idle" : (ob || cal) ? "out" : chrg ? "in" : "idle";
   var loadOn = ok && !off;
-  var dur = Math.max(0.7, 2.6 - (ld || 0) * 0.035).toFixed(1);
-  var C = {ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)", info: "var(--info)", mut: "var(--mut)", line: "var(--line)"};
-  var cGrid = !ok ? C.mut : gridOn ? C.ok : C.bad;
-  var cLoad = !loadOn ? C.mut : ob ? C.warn : C.ok;
-  var cBat = batMode === "out" ? (cal && !ob ? C.info : C.warn) : batMode === "in" ? C.info : (ok ? C.ok : C.mut);
-  var cUps = !ok ? C.mut : byp ? C.warn : ob ? C.warn : C.ok;
-  var key = [ok, gridOn, batMode, loadOn, byp, ob, cal, dur].join("|");
+  var dur = Math.max(1.1, 3.2 - (ld || 0) * 0.04);
+  var C = {grid: "var(--fGrid)", out: "var(--fOut)", chg: "var(--fChg)", dis: "var(--fDis)", byp: "var(--fByp)", bad: "var(--bad)", mut: "var(--mut)"};
+  var cGrid = !ok ? C.mut : gridOn ? C.grid : C.bad;
+  var cLoad = !loadOn ? C.mut : C.out;
+  var cBat = !ok ? C.mut : batMode === "out" ? C.dis : C.chg;
+  var cUps = !ok ? C.mut : byp ? C.byp : ob || lb ? C.dis : "var(--ok)";
+  var mood = !ok ? "bad" : lb ? "bad" : ob || byp ? "warn" : cal ? "info" : "ok";
+  $("stCard").setAttribute("data-mood", mood);
+  var key = [ok, gridOn, batMode, loadOn, byp, ob, cal, lb, dur.toFixed(1)].join("|");
   if (key !== pfKey) {
     pfKey = key;
     var P = PF, h = "";
-    h += '<defs><path id="pfGrid" d="' + PATHS.grid + '"/><path id="pfLoad" d="' + PATHS.load + '"/><path id="pfBat" d="' + PATHS.bat + '"/><path id="pfByp" d="' + PATHS.bypass + '"/></defs>';
-    // tracks
+    h += '<defs><filter id="pfGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="360"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<path id="pfGrid" d="' + PATHS.grid + '"/><path id="pfLoad" d="' + PATHS.load + '"/><path id="pfBat" d="' + PATHS.bat + '"/><path id="pfByp" d="' + PATHS.bypass + '"/></defs>';
     h += '<path class="track" d="' + PATHS.grid + '"/><path class="track" d="' + PATHS.load + '"/><path class="track" d="' + PATHS.bat + '"/>';
-    if (byp) h += '<path class="track" d="' + PATHS.bypass + '"/>';
-    // active lines + moving dots
-    if (ok && gridOn && !byp) h += '<path class="glow" style="stroke:' + C.ok + '" d="' + PATHS.grid + '"/>' + pfDots("pfGrid", C.ok, dur);
+    if (byp) h += '<path class="track" d="' + PATHS.bypass + '"/>' + pfStream("pfByp", PATHS.bypass, C.byp, dur * 1.6);
+    if (ok && gridOn && !byp) h += pfStream("pfGrid", PATHS.grid, C.grid, dur);
     if (ok && !gridOn) h += '<path class="dead" style="stroke:' + C.bad + '" d="' + PATHS.grid + '"/>' +
-      '<g transform="translate(195,130)"><circle r="13" style="fill:var(--card);stroke:' + C.bad + ';stroke-width:2"/><path d="M-5-5 5 5M5-5-5 5" style="stroke:' + C.bad + ';stroke-width:2.4;stroke-linecap:round"/></g>';
-    if (loadOn && !byp) h += '<path class="glow" style="stroke:' + cLoad + '" d="' + PATHS.load + '"/>' + pfDots("pfLoad", cLoad, dur);
-    if (byp) h += '<path class="glow" style="stroke:' + C.warn + '" d="' + PATHS.bypass + '"/>' + pfDots("pfByp", C.warn, dur, false, 6);
-    if (batMode === "out") h += '<path class="glow" style="stroke:' + cBat + '" d="' + PATHS.bat + '"/>' + pfDots("pfBat", cBat, Math.max(0.6, dur * 0.6).toFixed(1), true, 3);
-    if (batMode === "in") h += '<path class="glow" style="stroke:' + cBat + '" d="' + PATHS.bat + '"/>' + pfDots("pfBat", cBat, 2.4, false, 3);
-    // UPS halo while on battery / test
-    if (ok && (ob || cal)) h += '<circle cx="' + P.ups[0] + '" cy="' + P.ups[1] + '" r="' + P.RU + '" style="fill:none;stroke:' + cUps + ';stroke-width:2;opacity:.5"><animate attributeName="r" values="' + P.RU + ";" + (P.RU + 14) + '" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="1.6s" repeatCount="indefinite"/></circle>';
-    // nodes
-    function node(c, r, col) { return '<circle class="node" cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" style="fill:var(--card);stroke:' + col + ';stroke-width:3"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (r - 7) + '" style="fill:' + col + ';opacity:.10"/>'; }
-    h += node(P.grid, P.R, cGrid) + pfIcon("grid", P.grid, cGrid);
-    h += node(P.ups, P.RU, cUps) + pfIcon("ups", P.ups, cUps, 40);
-    h += node(P.load, P.R, cLoad) + pfIcon("load", P.load, cLoad);
-    h += node(P.bat, P.R, cBat) + pfBattery(P.bat, cBat, chg);
-    // labels (filled by pfText)
-    h += '<text class="lbl" x="80" y="68" text-anchor="middle" id="pfGridL"></text>';
-    h += '<text class="val" x="80" y="203" text-anchor="middle" id="pfGridV"></text><text class="sub" x="80" y="222" text-anchor="middle" id="pfGridS"></text>';
-    h += '<text class="lbl" x="320" y="58" text-anchor="middle" id="pfUpsL"></text>';
-    h += '<text class="lbl" x="560" y="68" text-anchor="middle" id="pfLoadL"></text>';
-    h += '<text class="val" x="560" y="203" text-anchor="middle" id="pfLoadV"></text><text class="sub" x="560" y="222" text-anchor="middle" id="pfLoadS"></text>';
-    h += '<text class="lbl" x="384" y="268" id="pfBatL"></text><text class="val" x="384" y="293" id="pfBatV"></text><text class="sub" x="384" y="312" id="pfBatS"></text>';
-    h += '<text class="sub" x="256" y="293" text-anchor="end" id="pfBatT" style="font-weight:600"></text>';
+      '<g transform="translate(201,140)"><circle r="14" style="fill:var(--card);stroke:' + C.bad + ';stroke-width:2"/><path d="M-5-5 5 5M5-5-5 5" style="stroke:' + C.bad + ';stroke-width:2.4;stroke-linecap:round"/></g>';
+    if (loadOn && !byp) h += pfStream("pfLoad", PATHS.load, C.out, dur);
+    if (batMode === "out") h += pfStream("pfBat", PATHS.bat, C.dis, Math.max(0.9, dur * 0.7), true);
+    if (batMode === "in") h += pfStream("pfBat", PATHS.bat, C.chg, 2.6);
+    // UPS: slow orbit while energy flows, pulse while on battery / testing
+    if (ok) h += '<circle cx="' + P.ups[0] + '" cy="' + P.ups[1] + '" r="' + (P.RU + 9) + '" class="orbit" stroke-dasharray="70 330" style="stroke:' + cUps + '"><animateTransform attributeName="transform" type="rotate" from="0 ' + P.ups[0] + ' ' + P.ups[1] + '" to="360 ' + P.ups[0] + ' ' + P.ups[1] + '" dur="' + (ob ? 6 : 14) + 's" repeatCount="indefinite"/></circle>';
+    if (ok && (ob || cal)) h += '<circle cx="' + P.ups[0] + '" cy="' + P.ups[1] + '" r="' + P.RU + '" style="fill:none;stroke:' + cUps + ';stroke-width:2"><animate attributeName="r" values="' + P.RU + ";" + (P.RU + 22) + '" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="1.8s" repeatCount="indefinite"/></circle>';
+    h += pfNode(P.grid, P.R, cGrid, ok && gridOn) + pfIcon("grid", P.grid, cGrid);
+    h += pfNode(P.ups, P.RU, cUps, ok) + pfIcon("ups", P.ups, cUps, 40);
+    h += pfNode(P.load, P.R, cLoad, loadOn) + pfIcon("load", P.load, cLoad);
+    h += pfNode(P.bat, P.R, cBat, batMode !== "idle") + pfBattery(P.bat, cBat);
+    h += pfPill("pfPGrid", 201, 112) + pfPill("pfPLoad", 439, 112) + pfPill("pfPBat", 268, 221);
+    h += '<text class="lbl" x="' + P.grid[0] + '" y="78" text-anchor="middle" id="pfGridL"></text>';
+    h += '<text class="val" x="' + P.grid[0] + '" y="211" text-anchor="middle" id="pfGridV"></text><text class="sub" x="' + P.grid[0] + '" y="230" text-anchor="middle" id="pfGridS"></text>';
+    h += '<text class="lbl" x="320" y="62" text-anchor="middle" id="pfUpsL"></text>';
+    h += '<text class="lbl" x="' + P.load[0] + '" y="78" text-anchor="middle" id="pfLoadL"></text>';
+    h += '<text class="val" x="' + P.load[0] + '" y="211" text-anchor="middle" id="pfLoadV"></text><text class="sub" x="' + P.load[0] + '" y="230" text-anchor="middle" id="pfLoadS"></text>';
+    h += '<text class="lbl" x="382" y="272" id="pfBatL"></text><text class="val" x="382" y="297" id="pfBatV"></text><text class="sub" x="382" y="316" id="pfBatS"></text>';
     $("pf").innerHTML = h;
   }
-  // texts and battery level (updated every poll without restarting animations)
   var bv = battVolt(v["battery.voltage"], v), fr = num(v["input.frequency"]);
+  var watts = ld != null && pw ? "≈ " + fmt(ld * pw / 100) + " W" : ld != null ? fmt(ld) + " %" : "";
   $("pfGridL").textContent = t("mains");
   $("pfGridV").textContent = !ok ? "—" : gridOn ? fmt(vin, 1) + " V" : t("absent");
   $("pfGridV").style.fill = ok && !gridOn ? "var(--bad)" : "";
   $("pfGridS").textContent = ok && gridOn && fr != null ? fmt(fr, 1) + " Hz" : "";
   $("pfUpsL").textContent = "UPS" + (v["ups.type"] ? " · " + v["ups.type"] : "");
   $("pfLoadL").textContent = t("loadNode");
-  $("pfLoadV").textContent = ld == null ? "—" : pw ? "≈ " + fmt(ld * pw / 100) + " W" : fmt(ld) + " %";
+  $("pfLoadV").textContent = ld == null ? "—" : watts;
   $("pfLoadS").textContent = (ld != null && pw ? fmt(ld) + "% · " : "") + (v["output.voltage"] ? fmt(num(v["output.voltage"]), 1) + " V" : "");
   $("pfBatL").textContent = t("battery");
   $("pfBatV").textContent = (chg != null ? fmt(chg) + "%" : "") + (bv != null ? (chg != null ? " · " : "") + fmt(bv, 0) + " V" : "");
   $("pfBatS").textContent = !ok ? "" : batMode === "out" ? (cal && !ob ? t("testing") : t("battSupplying")) : batMode === "in" ? t("charging") : t("floatCharge");
-  $("pfBatS").style.fill = batMode === "out" ? (cal && !ob ? "var(--info)" : "var(--warn)") : "";
-  $("pfBatT").textContent = "";
+  $("pfBatS").style.fill = batMode === "out" ? "var(--fDis)" : batMode === "in" ? "var(--fChg)" : "";
+  pfSetPill("pfPGrid", ok && gridOn && !byp ? watts : "", C.grid);
+  pfSetPill("pfPLoad", loadOn && !byp ? watts : "", C.out);
+  pfSetPill("pfPBat", batMode === "out" ? (cal && !ob ? t("pillTest") : watts) : batMode === "in" ? t("pillChg") : "", batMode === "out" ? C.dis : C.chg);
   var fill = $("pfBatFill"); if (fill) { var f = Math.max(0, Math.min(1, (chg || 0) / 100)); fill.setAttribute("width", (38 * f).toFixed(1));
-    fill.style.fill = chg == null ? "var(--mut)" : chg > 50 ? "var(--ok)" : chg > 20 ? "var(--warn)" : "var(--bad)"; }
+    fill.style.fill = chg == null ? "var(--mut)" : chg > 50 ? "var(--fChg)" : chg > 20 ? "var(--fDis)" : "var(--bad)"; }
 }
 
 // ---------- battery test ----------
@@ -719,7 +823,7 @@ function runTest(kind) {
   var tot = kind === "quick" ? 10 : 60;
   function tick() { showRes('<div class="spin"></div>', null, t("runningTest", t(kind)), t("elapsed", Math.round((Date.now() - tStart) / 1000), tot)); }
   tick(); tTimer = setInterval(tick, 1000);
-  fetch("cgi-bin/test.cgi?" + kind, {method: "POST", cache: "no-store"}).then(function (r) { return r.json(); }).then(function (d) {
+  fetch("cgi-bin/test.cgi?" + kind, {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json"}, body: "{}"}).then(function (r) { return r.json(); }).then(function (d) {
     endTest();
     if (!d.ok) { showRes("✕", css("--bad"), t("notRun"), esc(t("c_" + d.code)) + (d.detail ? " (" + esc(d.detail) + ")" : "")); return; }
     var v = VERD[d.verdict] || VERD.unknown;
@@ -730,7 +834,7 @@ function runTest(kind) {
 function endTest() { testing = false; clearInterval(tTimer); $("tQuick").disabled = $("tMinute").disabled = false; $("tStop").style.display = "none"; }
 $("tQuick").onclick = function () { runTest("quick"); };
 $("tMinute").onclick = function () { runTest("minute"); };
-$("tStop").onclick = function () { fetch("cgi-bin/test.cgi?stop", {method: "POST", cache: "no-store"}).catch(function () {}); };
+$("tStop").onclick = function () { fetch("cgi-bin/test.cgi?stop", {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json"}, body: "{}"}).catch(function () {}); };
 function loadTests() {
   if (!CFG.tests) return;
   get("data/tests.csv").then(function (txt) {

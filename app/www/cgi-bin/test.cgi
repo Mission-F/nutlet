@@ -11,6 +11,8 @@ out() {
   exit 0
 }
 [ "$REQUEST_METHOD" = "POST" ] || out '{"ok":false,"code":"method"}'
+# JSON content type: a plain cross-site form cannot send it (CSRF guard)
+case "$CONTENT_TYPE" in application/json*) ;; *) out '{"ok":false,"code":"method"}' ;; esac
 case "$QUERY_STRING" in
   quick)  CMD="test.battery.start.quick"; MAX=45 ;;
   minute) CMD="test.battery.start 60";    MAX=110 ;;
