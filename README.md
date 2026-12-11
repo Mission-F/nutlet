@@ -1,4 +1,6 @@
-# ⚡ Nutlet
+<p align="center"><img src="docs/nutlet-icon.svg" width="96" alt="Nutlet icon"></p>
+
+<h1 align="center">Nutlet</h1>
 
 **A tiny, good-looking web dashboard for your UPS, built on [NUT (Network UPS Tools)](https://networkupstools.org/).**
 It uses about **1 MB of RAM**. The page and its charts are drawn by your browser, not by the server.
@@ -39,8 +41,8 @@ The result is a ~4 MB image (busybox included). On TrueNAS SCALE the container u
 | What you see | Details |
 |---|---|
 | **Status at a glance** | On mains, on battery, battery test, low battery, bypass, overload, replace battery, lost contact. All in plain words, with a big icon and a colored banner. |
-| **Live power flow** | A solar-app-style diagram: mains → UPS → load, with the battery under the UPS. Moving dots show where the energy flows. If mains fails, the line turns red and the battery feeds the load. Also shown: charging, battery test and bypass. |
-| **Gauges** | Battery charge, load (with estimated watts), internal temperature. |
+| **Live power flow** | A modern diagram in the style of home-battery apps: mains → UPS → load, with the battery under the UPS. Each energy stream has its own color (mains blue, UPS output violet, battery green when charging and amber when it feeds the load), with light gliding along the lines and the power shown on them. If mains fails, the line turns red and the battery takes over. The card background tints to match the state. |
+| **Gauges** | Battery charge, load (with estimated watts), internal temperature. On Megatec/Q1 UPSes (`nutdrv_qx`, `blazer_*`), whose reported charge is unreliable, the charge is estimated from the battery voltage. |
 | **Tiles** | Input and output voltage with deviation from nominal, frequency, power, battery voltage, runtime. |
 | **Charts** | Voltages, load, battery (charge + voltage), temperature + frequency. Ranges: 1 h / 6 h / 24 h / 3 / 7 days, hover tooltips, on-battery periods highlighted. |
 | **Automatic shutdown plan** | Shows which machine shuts down after how long on battery, with a live countdown during an outage. |
@@ -48,6 +50,7 @@ The result is a ~4 MB image (busybox included). On TrueNAS SCALE the container u
 | **Connected computers** | NUT clients currently logged in (the ones that will receive the shutdown order). |
 | **All UPS data** | Every NUT variable, grouped and translated, searchable. |
 | **Battery test** *(optional)* | One-click quick test (~10 s) or 1-minute test, with a clear **Battery OK / Keep an eye on it / Problem** verdict and a history. |
+| **Optional login** | Off by default. The ⚙ button lets you set a username and password (see below). |
 | **Extras** | English / Italian (automatic), light / dark theme, mobile friendly, Prometheus metrics at `/data/metrics.txt`. |
 
 ![Power outage](docs/outage.jpg)
@@ -110,6 +113,8 @@ All settings are environment variables:
 | `SHUTDOWN_PLAN` | – | Display only: `Name@host=seconds,…` e.g. `Backup NAS@192.168.1.20=120,Main NAS@192.168.1.10=180` |
 | `CLIENT_NAMES` | – | Friendly names for NUT clients: `ip=Name,…` |
 | `UI_LANG` | browser | `en` or `it` |
+| `BATTERY_CHARGE` | `auto` | `auto`: estimate the charge from voltage on Megatec/Q1 drivers, use NUT's value otherwise. `nut`: always NUT's value. `voltage`: always estimate. |
+| `SETTINGS_UI` | `on` | `off` hides the ⚙ button and disables the login settings |
 | `NUT_CMD_USER` / `NUT_CMD_PASS` | – | Enable the battery-test button (see below) |
 | `PORT` | `8098` | Port inside the container |
 | `INTERVAL` | `10` | Seconds between reads |
@@ -147,6 +152,18 @@ How it works:
 
 Your UPS must support these commands. Check with `upscmd -l ups`.
 
+## Login (optional)
+
+Off by default: anyone on your network who opens the page sees the dashboard.
+To protect it, click **⚙** in the top right, turn on *Require username and password*, choose a username and a password, and save.
+From then on the browser asks for them (HTTP Basic auth, handled by busybox httpd).
+
+- The password is stored only as a hash, in `.auth` inside the data folder.
+- Turn it off from the same ⚙ button.
+- **Forgot the password?** Delete the `.auth` file from the data folder and restart the container.
+- Basic auth sends the credentials with every request: on an untrusted network, put Nutlet behind an HTTPS reverse proxy.
+- To manage access only from outside Nutlet, set `SETTINGS_UI=off`.
+
 ## Data and API
 
 Everything lives in `/app/www/data`, also reachable over HTTP:
@@ -162,7 +179,8 @@ Everything lives in `/app/www/data`, also reachable over HTTP:
 ## Security notes
 
 - The container runs as an unprivileged user with a read-only filesystem, no capabilities and a 16 MB memory limit.
-- Nutlet has **no login**. Expose it only on your LAN or behind a reverse proxy with authentication. Anyone who can open the page can see the UPS data and, if you enabled it, start a short battery test.
+- Without the optional login, anyone who can open the page can see the UPS data and, if you enabled it, start a short battery test. Expose it only on your LAN, or turn on the login, or put it behind a reverse proxy with authentication.
+- Actions (battery test, login settings) only accept JSON requests, so another website cannot trigger them from your browser.
 - The NUT test password is used only inside the container. It is never written to the web-served data folder.
 
 ## Tested with

@@ -1,4 +1,6 @@
-# ⚡ Nutlet
+<p align="center"><img src="docs/nutlet-icon.svg" width="96" alt="Icona di Nutlet"></p>
+
+<h1 align="center">Nutlet</h1>
 
 **Un pannello web minuscolo e curato per il tuo UPS, basato su [NUT (Network UPS Tools)](https://networkupstools.org/).**
 Usa circa **1 MB di RAM**: la pagina e i grafici li disegna il tuo browser, non il server.
@@ -39,15 +41,18 @@ Su TrueNAS SCALE il container usa circa **1,2 MiB di RAM** e lo 0% di CPU.
 ## Cosa mostra
 
 - **Lo stato in parole semplici**: da rete, a batteria, test in corso, batteria scarica, bypass, sovraccarico, batterie da sostituire.
-- **Il flusso di energia dal vivo**, come nelle app del fotovoltaico:
-  - rete → UPS → carico, con la batteria sotto l'UPS e i pallini che scorrono dove passa la corrente;
-  - se manca la rete, la linea diventa rossa e la batteria alimenta il carico;
-  - mostra anche la carica, il test batteria e il bypass.
-- **Gli indicatori**: carica, carico in watt stimati, temperatura.
+- **Il flusso di energia dal vivo**, moderno come nelle app delle batterie domestiche:
+  - rete → UPS → carico, con la batteria sotto l'UPS;
+  - ogni corrente ha il suo colore: rete blu, uscita dell'UPS viola, batteria verde quando si carica e arancione quando alimenta;
+  - una scia di luce scorre lungo le linee, con la potenza scritta sopra;
+  - se manca la rete, la linea diventa rossa e la batteria prende il posto della rete;
+  - lo sfondo cambia tinta in base allo stato.
+- **Gli indicatori**: carica, carico in watt stimati, temperatura. Sugli UPS Megatec/Q1 (`nutdrv_qx`, `blazer_*`), che danno una carica inaffidabile, la carica è stimata dalla tensione della batteria.
 - **I grafici** di tensioni, carico, batteria, temperatura e frequenza, da 1 ora a 7 giorni, con i periodi a batteria evidenziati.
 - **Il piano di spegnimento**: chi si spegne e dopo quanto, con il conto alla rovescia durante un blackout.
 - **Gli eventi**, i computer collegati e tutti i dati dell'UPS, con la ricerca.
 - **Il test batteria** con un clic (opzionale) ed esito chiaro: *Batteria OK*, *Da tenere d'occhio* o *Problema batterie*.
+- **Il login opzionale** con il pulsante ⚙ (spento di default).
 - **Le metriche Prometheus**.
 
 ## Installazione rapida
@@ -76,6 +81,18 @@ Va in `upsd.users`, oppure su TrueNAS in *Servizi → UPS → Utenti extra*:
 
 Poi imposta `NUT_CMD_USER=nutlet` e `NUT_CMD_PASS=…` nel container.
 Il test a scarica profonda e comandi come `load.off` non sono mai disponibili.
+
+## Login (opzionale)
+
+È spento di default. Per proteggere il pannello:
+1. clicca **⚙** in alto a destra;
+2. attiva *Richiedi nome utente e password*;
+3. scegli nome utente e password e salva.
+
+Da quel momento il browser li chiede per aprire la pagina.
+- La password è salvata solo in forma cifrata, nel file `.auth` della cartella dei dati.
+- **Password dimenticata?** Cancella il file `.auth` dalla cartella dei dati e riavvia il container.
+- Si disattiva dallo stesso pulsante ⚙.
 
 Tutte le opzioni sono descritte nel [README in inglese](README.md#configuration).
 
