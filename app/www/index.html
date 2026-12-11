@@ -8,119 +8,130 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
 :root{
-  --bg:#0b0f17;--bg2:#111827;--card:#151c2b;--card2:#1b2436;--line:#263149;--txt:#e6ebf5;--mut:#8a96ad;
-  --ok:#34d399;--warn:#fbbf24;--bad:#f87171;--info:#60a5fa;--vio:#a78bfa;--cyan:#22d3ee;--pink:#f472b6;
-  --shadow:0 10px 30px rgba(0,0,0,.35);--r:18px;
-  --fGrid:#60a5fa;--fOut:#a78bfa;--fChg:#34d399;--fDis:#fbbf24;--fByp:#fb923c;
+  --bg:#0a0a0b;--bg2:#232326;--card:#1c1c1e;--card2:#1c1c1e;--line:#2c2c30;--txt:#f5f5f7;--mut:#8e8e93;
+  --ok:#30d158;--warn:#ff9f0a;--bad:#ff453a;--info:#0a84ff;--vio:#5e5ce6;--cyan:#40c8e0;--pink:#ff375f;
+  --shadow:none;--r:22px;
+  --fGrid:#40c8e0;--fOut:#4c8dff;--fChg:#30d158;--fDis:#ff9f0a;--fByp:#ff9f0a;
+  --isoT:#3d3d42;--isoL:#2c2c31;--isoR:#212125;--isoE:rgba(255,255,255,.10);--cell:#141416;--slot:#18181b;
+  --floor:#2a2a2e;--shadowA:.55;--hero:radial-gradient(120% 90% at 50% 62%,#242428 0%,#161618 62%,#121214 100%);
 }
 html[data-theme=light]{
-  --bg:#eef2f8;--bg2:#e6ebf4;--card:#ffffff;--card2:#f5f7fb;--line:#dde3ee;--txt:#0f172a;--mut:#5b6780;
-  --shadow:0 8px 24px rgba(15,23,42,.08);
-  --fGrid:#3b82f6;--fOut:#8b5cf6;--fChg:#10b981;--fDis:#f59e0b;--fByp:#f97316;
+  --bg:#f2f2f7;--bg2:#f4f4f7;--card:#ffffff;--card2:#ffffff;--line:#e5e5ea;--txt:#111114;--mut:#6e6e73;
+  --ok:#28b84c;--warn:#f08c00;--bad:#e5342b;--info:#0a7cff;--vio:#5856d6;--cyan:#1aa9c8;--pink:#e8375c;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.05);
+  --fGrid:#12a9d0;--fOut:#2f6fff;--fChg:#22b34a;--fDis:#f08c00;--fByp:#f08c00;
+  --isoT:#ffffff;--isoL:#eceef2;--isoR:#dadde4;--isoE:rgba(0,0,0,.06);--cell:#d9dce3;--slot:#cfd3db;
+  --floor:#ffffff;--shadowA:.13;--hero:radial-gradient(120% 90% at 50% 62%,#ffffff 0%,#f6f7f9 60%,#eef0f4 100%);
 }
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
-  color:var(--txt);background:radial-gradient(1200px 600px at 10% -10%,rgba(52,211,153,.10),transparent 60%),
-  radial-gradient(900px 500px at 110% 0%,rgba(96,165,250,.10),transparent 60%),var(--bg);min-height:100vh}
-.wrap{max-width:1280px;margin:0 auto;padding:22px 18px 40px}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.logo{width:46px;height:46px;display:grid;place-items:center}
-.logo img{width:46px;height:46px;display:block}
-h1{font-size:20px;margin:0;letter-spacing:.2px}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+  color:var(--txt);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 18px 40px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.logo{width:44px;height:44px;display:grid;place-items:center}
+.logo img{width:44px;height:44px;display:block}
+h1{font-size:22px;margin:0;font-weight:650;letter-spacing:-.02em}
 .sub{color:var(--mut);font-size:13px}
 .spacer{flex:1}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px;
-  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;font-weight:550;font-size:13.5px;background:var(--card);box-shadow:var(--shadow)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
 .dot.live{animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
-.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px}
-.btn:hover{border-color:var(--info)}
-.btn.on{background:var(--info);border-color:var(--info);color:#fff}
-.btn.big{padding:12px 18px;font-size:15px;font-weight:600;border-radius:14px}
-.btn.big.ok{background:var(--ok);border-color:var(--ok);color:#06281c}
-.btn.big.bad{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn:disabled{opacity:.5;cursor:default}
-.grid{display:grid;gap:16px}
-.g-hero{grid-template-columns:1.25fr 1fr}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(48,209,88,.55)}70%{box-shadow:0 0 0 9px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
+.btn{cursor:pointer;border:0;background:var(--card);color:var(--txt);border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:550;box-shadow:var(--shadow);transition:background .2s}
+.btn:hover{background:var(--bg2)}
+.btn.on{background:var(--txt);color:var(--bg)}
+.btn.big{padding:13px 20px;font-size:15px;font-weight:600}
+.btn.big.ok{background:var(--ok);color:#fff}
+.btn.big.bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.grid{display:grid;gap:14px}
+.g-hero{grid-template-columns:1.55fr 1fr}
 .g-gauges{grid-template-columns:repeat(3,1fr)}
-.g-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g-tiles{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .g-charts{grid-template-columns:repeat(2,1fr)}
 .g-2{grid-template-columns:1fr 1fr}
 @media (max-width:980px){.g-hero,.g-charts,.g-2{grid-template-columns:1fr}}
 @media (max-width:560px){.g-gauges{grid-template-columns:1fr}}
-.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
-.card h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.card h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
-.mt{margin-top:16px}
-.status{display:flex;gap:18px;align-items:center}
-.status .big{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;flex:none;border:1px solid var(--line)}
-.status .big svg{width:34px;height:34px}
-.status h3{margin:0;font-size:24px}
-.status p{margin:4px 0 0;color:var(--mut)}
-/* power flow diagram */
-.pf{margin-top:6px}
-.pf svg{width:100%;height:auto;display:block;overflow:visible}
-.pf text{font-family:inherit;fill:var(--txt)}
-.pf .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;fill:var(--mut);text-transform:uppercase}
-.pf .val{font-size:20px;font-weight:700}
-.pf .sub{font-size:12.5px;fill:var(--mut)}
-.pf .track{fill:none;stroke:var(--line);stroke-width:6;stroke-linecap:round;opacity:.8}
-.pf .bed{fill:none;stroke-width:6;stroke-linecap:round;opacity:.22}
-.pf .beam{fill:none;stroke-width:4;stroke-linecap:round}
-.pf .dead{fill:none;stroke-width:4;stroke-linecap:round;opacity:.35}
-.pf .orbit{fill:none;stroke-width:2.4;stroke-linecap:round;opacity:.6}
-.pf .pill rect{fill:var(--card);stroke-width:1.4}
-.pf .pill text{font-size:12.5px;font-weight:700}
-#stCard{position:relative;overflow:hidden}
+.card{background:var(--card);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:14px;font-weight:550;color:var(--mut);margin:0 0 14px;display:flex;align-items:center;gap:8px;letter-spacing:0}
+.card h2 .r{margin-left:auto;font-weight:500}
+.mt{margin-top:14px}
+.chip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--c,var(--info))}
+.chip svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* hero */
+#stCard{position:relative;overflow:hidden;background:var(--hero);padding:20px 22px 8px}
 #stCard>*{position:relative;z-index:1}
-#stCard::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;transition:opacity .8s;opacity:.9;
-  background:radial-gradient(520px 300px at 0% 0%,var(--mood1,transparent),transparent 70%),radial-gradient(460px 280px at 100% 100%,var(--mood2,transparent),transparent 70%)}
-#stCard[data-mood=ok]{--mood1:rgba(16,185,129,.13);--mood2:rgba(59,130,246,.08)}
-#stCard[data-mood=info]{--mood1:rgba(59,130,246,.13);--mood2:rgba(16,185,129,.08)}
-#stCard[data-mood=warn]{--mood1:rgba(245,158,11,.16);--mood2:rgba(239,68,68,.07)}
-#stCard[data-mood=bad]{--mood1:rgba(239,68,68,.15);--mood2:rgba(239,68,68,.05)}
-@media (max-width:560px){.pf .lbl{font-size:17px}.pf .val{font-size:27px}.pf .sub{font-size:17px}}
-.gauge{display:flex;flex-direction:column;align-items:center}
-.gauge svg{width:100%;max-width:210px;height:auto}
-.gauge .val{font-size:30px;font-weight:700;margin-top:-58px}
-.gauge .lbl{color:var(--mut);font-size:13px;margin-top:22px;text-align:center}
-.tile .k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.tile .v{font-size:24px;font-weight:700;margin-top:4px;white-space:nowrap}
+#stCard::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;transition:background .8s;
+  background:radial-gradient(70% 60% at 50% 100%,var(--mood1,transparent),transparent 70%)}
+#stCard[data-mood=ok]{--mood1:rgba(48,209,88,.10)}
+#stCard[data-mood=info]{--mood1:rgba(10,132,255,.12)}
+#stCard[data-mood=warn]{--mood1:rgba(255,159,10,.14)}
+#stCard[data-mood=bad]{--mood1:rgba(255,69,58,.14)}
+.status{display:flex;gap:12px;align-items:center}
+.status .big{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.status .big svg{width:20px;height:20px}
+.status h3{margin:0;font-size:21px;font-weight:650;letter-spacing:-.02em}
+.status p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.pf{margin:4px -8px 0}
+.pf svg{width:100%;height:auto;display:block;overflow:visible}
+.pf text{font-family:inherit}
+.pf .pv{font-size:17px;font-weight:650;fill:var(--txt);letter-spacing:-.01em}
+.pf .pd{font-size:11px}
+.pf .pc{font-size:12.5px;fill:var(--mut);font-weight:500}
+.pf .ft{fill:var(--isoT)}.pf .fl{fill:var(--isoL)}.pf .fr{fill:var(--isoR)}
+.pf .edge{fill:none;stroke:var(--isoE);stroke-width:1}
+.pf .cellbg{fill:var(--cell)}
+.pf .slot{fill:var(--slot);stroke:none}
+.pf .led{fill:none;stroke-width:3;stroke-linecap:round}
+.pf .w-base{fill:none;stroke-width:2.2;stroke-linecap:round;opacity:.45}
+.pf .w-glow{fill:none;stroke-width:9;stroke-linecap:round;opacity:.08}
+.pf .w-beam{fill:none;stroke-width:3;stroke-linecap:round}
+.pf .xchip{fill:var(--card);stroke:var(--bad);stroke-width:1.5}
+@media (max-width:560px){.pf .pv{font-size:26px}.pf .pc{font-size:19px}.pf .pd{font-size:16px}}
+/* KPI cards */
+.kpi .kh{display:flex;align-items:center;gap:10px;color:var(--txt);font-weight:550;font-size:15px}
+.kpi .kn{margin-top:14px;font-size:40px;font-weight:650;letter-spacing:-.03em;line-height:1}
+.kpi .kn small{font-size:16px;color:var(--mut);font-weight:500;margin-left:4px;letter-spacing:0}
+.kpi .ks{color:var(--mut);font-size:13px;margin-top:8px;min-height:18px}
+.kpi .kb{height:6px;border-radius:6px;background:var(--bg2);margin-top:14px;position:relative}
+.kpi .kb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;width:0;transition:width .6s}
+.kpi .kb i::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--card),0 1px 4px rgba(0,0,0,.3)}
+.tile .k{color:var(--mut);font-size:13px;font-weight:500}
+.tile .v{font-size:26px;font-weight:650;margin-top:6px;white-space:nowrap;letter-spacing:-.02em}
 .tile .v small{font-size:13px;color:var(--mut);font-weight:500;margin-left:3px}
-.tile .h{font-size:12px;color:var(--mut);margin-top:2px}
+.tile .h{font-size:12px;color:var(--mut);margin-top:3px}
 .chart{position:relative;height:220px}
 .chart canvas{width:100%;height:100%;display:block}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.tip{position:absolute;pointer-events:none;background:rgba(15,23,42,.92);color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;
+.tip{position:absolute;pointer-events:none;background:rgba(28,28,30,.94);color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;
   white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2;box-shadow:var(--shadow)}
 .tip b{display:block;margin-bottom:2px;font-weight:600;color:#cbd5e1}
 .ranges{display:flex;gap:6px;flex-wrap:wrap}
 .list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow:auto}
-.row{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg2);font-size:14px}
 .row .t{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
-@media (max-width:560px){.row{flex-wrap:wrap}.row .t{margin-left:0;width:100%}.status .big{width:56px;height:56px}.status h3{font-size:22px}}
-.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--line);color:var(--txt);white-space:nowrap}
-.tag.ok{background:rgba(52,211,153,.18);color:var(--ok)}
-.tag.warn{background:rgba(251,191,36,.18);color:var(--warn)}
-.tag.bad{background:rgba(248,113,113,.18);color:var(--bad)}
-.tag.info{background:rgba(96,165,250,.18);color:var(--info)}
+@media (max-width:560px){.row{flex-wrap:wrap}.row .t{margin-left:0;width:100%}.status h3{font-size:19px}header{gap:8px}header .spacer{flex-basis:100%;height:0}.pf .pc{font-size:21px}}
+.tag{font-size:11px;font-weight:650;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--txt);white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.tag.info{background:color-mix(in srgb,var(--info) 16%,transparent);color:var(--info)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+th{color:var(--mut);font-weight:550;font-size:12.5px}
 td code{font-size:12px;color:var(--mut)}
-tr.grp td{background:var(--bg2);font-weight:700;color:var(--info);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-input[type=search]{width:100%;max-width:280px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font:inherit;font-size:13px}
+tr.grp td{background:var(--bg2);font-weight:650;color:var(--txt);font-size:13px}
+input[type=search]{width:100%;max-width:280px;padding:9px 14px;border-radius:999px;border:0;background:var(--bg2);color:var(--txt);font:inherit;font-size:13px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
 .kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
-.bar{height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar{height:6px;border-radius:6px;background:var(--bg2);overflow:hidden;margin-top:8px}
 .bar>i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--warn),var(--bad));width:0;transition:width .5s}
 .banner{display:none;margin-bottom:16px;padding:12px 16px;border-radius:14px;font-weight:600}
-.banner.bad{display:block;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.4);color:var(--bad)}
-.banner.warn{display:block;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);color:var(--warn)}
+.banner.bad{display:block;background:color-mix(in srgb,var(--bad) 13%,var(--card));color:var(--bad)}
+.banner.warn{display:block;background:color-mix(in srgb,var(--warn) 13%,var(--card));color:var(--warn)}
 .tres{margin-top:16px;border-radius:16px;display:none}
-.tres.show{display:flex;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--line);background:var(--bg2)}
+.tres.show{display:flex;gap:16px;align-items:center;padding:16px 18px;background:var(--bg2)}
 .tres .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;font-weight:800;flex:none}
 .tres h4{margin:0;font-size:20px}.tres p{margin:4px 0 0;color:var(--mut);font-size:13px}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--info);border-radius:50%;animation:sp 1s linear infinite}
@@ -130,12 +141,12 @@ footer a{color:var(--mut)}
 .muted{color:var(--mut)}
 .hide{display:none!important}
 .gear{display:inline-grid;place-items:center;padding:8px 10px}
-.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.35);backdrop-filter:blur(4px)}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px)}
 .sheet{width:100%;max-width:420px}
 .sw{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;margin-top:4px}
 .sw input{width:18px;height:18px;accent-color:var(--ok)}
 .fld{display:block;font-size:12.5px;color:var(--mut);margin:0 0 10px}
-.fld input{display:block;width:100%;margin-top:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font:inherit;font-size:14px}
+.fld input{display:block;width:100%;margin-top:4px;padding:11px 14px;border-radius:12px;border:0;background:var(--bg2);color:var(--txt);font:inherit;font-size:14px}
 .setmsg{min-height:18px;font-size:13px;margin:4px 0 12px}
 .row-end{display:flex;justify-content:flex-end;gap:10px}
 </style>
@@ -164,7 +175,7 @@ footer a{color:var(--mut)}
         <div class="big" id="stIcon"></div>
         <div><h3 id="stTitle">—</h3><p id="stDesc">—</p></div>
       </div>
-      <div class="pf"><svg id="pf" viewBox="0 0 640 340" role="img" aria-label="power flow"></svg></div>
+      <div class="pf"><svg id="pf" viewBox="0 0 640 360" role="img" aria-label="power flow"></svg></div>
     </div>
     <div class="card" id="planCard">
       <h2><span data-t="autoShutdown"></span> <span class="r muted" data-t="ifPowerFails"></span></h2>
@@ -177,9 +188,9 @@ footer a{color:var(--mut)}
   </section>
 
   <section class="grid g-gauges mt">
-    <div class="card gauge"><h2 style="align-self:flex-start" data-t="battery"></h2><svg id="gCharge" viewBox="0 0 200 120"></svg><div class="val" id="vCharge">—</div><div class="lbl" id="lCharge"></div></div>
-    <div class="card gauge"><h2 style="align-self:flex-start" data-t="load"></h2><svg id="gLoad" viewBox="0 0 200 120"></svg><div class="val" id="vLoad">—</div><div class="lbl" id="lLoad"></div></div>
-    <div class="card gauge"><h2 style="align-self:flex-start" data-t="temperature"></h2><svg id="gTemp" viewBox="0 0 200 120"></svg><div class="val" id="vTemp">—</div><div class="lbl" data-t="internal"></div></div>
+    <div class="card kpi"><div class="kh"><span class="chip" style="--c:var(--ok)"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="15" height="10" rx="2.5"/><path d="M21 10.5v3"/><path d="M6.5 10v4M9.5 10v4"/></svg></span><span data-t="battery"></span></div><div class="kn"><span id="vCharge">—</span><small>%</small></div><div class="ks" id="lCharge"></div><div class="kb"><i id="bCharge"></i></div></div>
+    <div class="card kpi"><div class="kh"><span class="chip" style="--c:var(--fOut)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.8"/><path d="M7.5 7.25h.01M7.5 16.75h.01"/></svg></span><span data-t="load"></span></div><div class="kn"><span id="vLoad">—</span><small>%</small></div><div class="ks" id="lLoad"></div><div class="kb"><i id="bLoad"></i></div></div>
+    <div class="card kpi"><div class="kh"><span class="chip" style="--c:var(--cyan)"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 11v5"/></svg></span><span data-t="temperature"></span></div><div class="kn"><span id="vTemp">—</span><small>°C</small></div><div class="ks" id="lTemp" data-t="internal"></div><div class="kb"><i id="bTemp"></i></div></div>
   </section>
 
   <section class="grid g-tiles mt" id="tiles"></section>
@@ -502,15 +513,16 @@ function gauge(svg, val, min, max, color) {
     (f > 0.001 ? '<path d="' + arc(100, 105, 80, a0, a0 + Math.PI * f) + '" stroke="url(#' + id + ')" stroke-width="16" fill="none" stroke-linecap="round"/>' : "");
 }
 var last = null;
+function kbar(id, f, c0, c1) { var e = $(id); e.style.width = (Math.max(0, Math.min(1, f || 0)) * 100).toFixed(1) + "%"; e.style.background = "linear-gradient(90deg," + c0 + "," + c1 + ")"; }
 function renderGauges() {
   if (!last) return;
   var v = last.vars || {}, cq = charge(num(v["battery.charge"]), v["battery.voltage"], v), ch = cq.pct, ld = num(v["ups.load"]), tp = num(v["ups.temperature"]), pw = powerW(v);
-  gauge($("gCharge"), ch, 0, 100, ch == null ? css("--mut") : ch > 50 ? css("--ok") : ch > 20 ? css("--warn") : css("--bad"));
-  gauge($("gLoad"), ld, 0, 100, ld == null ? css("--mut") : ld < 60 ? css("--vio") : ld < 85 ? css("--warn") : css("--bad"));
-  gauge($("gTemp"), tp, 0, 60, tp == null ? css("--mut") : tp < 35 ? css("--cyan") : tp < 45 ? css("--warn") : css("--bad"));
-  $("vCharge").textContent = ch == null ? "—" : fmt(ch) + "%";
-  $("vLoad").textContent = ld == null ? "—" : fmt(ld) + "%";
-  $("vTemp").textContent = tp == null ? "—" : fmt(tp, 1) + "°";
+  $("vCharge").textContent = ch == null ? "—" : fmt(ch);
+  $("vLoad").textContent = ld == null ? "—" : fmt(ld);
+  $("vTemp").textContent = tp == null ? "—" : fmt(tp, 1);
+  kbar("bCharge", ch == null ? 0 : ch / 100, ch != null && ch <= 20 ? "var(--bad)" : "var(--warn)", ch != null && ch <= 20 ? "var(--warn)" : "var(--ok)");
+  kbar("bLoad", ld == null ? 0 : ld / 100, "var(--cyan)", ld != null && ld >= 85 ? "var(--bad)" : ld != null && ld >= 60 ? "var(--warn)" : "var(--fOut)");
+  kbar("bTemp", tp == null ? 0 : tp / 60, "var(--cyan)", tp != null && tp >= 45 ? "var(--bad)" : tp != null && tp >= 35 ? "var(--warn)" : "var(--ok)");
   $("lLoad").textContent = ld != null && pw ? t("wOf", fmt(ld * pw / 100), fmt(pw)) : t("ofMax");
   var bv = battVolt(v["battery.voltage"], v);
   $("lCharge").textContent = (cq.est ? t("chargeEst") : t("chargeLbl")) + (bv == null ? "" : " · " + fmt(bv, 0) + " V");
@@ -584,10 +596,10 @@ function render(d) {
   $("subtitle").textContent = (CFG.title ? model + " · " : "") + t("subtitle", d.host, d.ups);
   var st = d.ok ? v["ups.status"] : "COMMLOST", si = statusInfo(st), col = css(si.c);
   document.title = (CFG.title || model) + " · " + si.title;
-  $("stTitle").textContent = si.title; $("stTitle").style.color = col;
+  $("stTitle").textContent = si.title;
   $("stDesc").textContent = si.desc;
-  var big = $("stIcon"); big.style.background = col + "22"; big.style.borderColor = col + "66";
-  big.innerHTML = '<svg viewBox="0 0 24 24" stroke="' + col + '" fill="' + col + '">' + ICONS[si.icon] + "</svg>";
+  var big = $("stIcon"); big.style.background = col;
+  big.innerHTML = '<svg viewBox="0 0 24 24" stroke="#fff" fill="#fff">' + ICONS[si.icon] + "</svg>";
 
   var ban = $("banner");
   if (!d.ok) { ban.className = "banner bad"; ban.textContent = t("bannerNoNut", d.host); }
@@ -689,60 +701,41 @@ function renderPlan() {
 // ---------- power flow diagram (solar-app style) ----------
 // Nodes: mains (left) -> UPS (centre) -> load (right), battery under the UPS.
 // Dots run along the lines in the direction the energy is moving.
-var PF = {grid: [92, 140], ups: [320, 140], load: [548, 140], bat: [320, 292], R: 44, RU: 54};
-var PATHS = {
-  grid: "M136 140 H266", load: "M374 140 H504", bat: "M320 194 V248",
-  bypass: "M110 100 C 180 10, 460 10, 530 100"
-};
-var ICON = {
-  grid: '<path d="M12 2 7.5 22M12 2l4.5 20M5 7h14M6.5 12h11M8 17h8M8 7l4 5 4-5M6.5 12l5.5 5 5.5-5" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>',
-  ups: '<rect x="4" y="2.5" width="16" height="19" rx="3" fill="none" stroke-width="1.7"/><path d="M13 6.5 9.5 12.5h4L11 17.5" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>',
-  load: '<rect x="3.5" y="3" width="17" height="7.5" rx="1.8" fill="none" stroke-width="1.6"/><rect x="3.5" y="13.5" width="17" height="7.5" rx="1.8" fill="none" stroke-width="1.6"/><path d="M7 6.75h.01M7 17.25h.01M11 6.75h6M11 17.25h6" stroke-width="2" stroke-linecap="round"/>'
-};
-function pfIcon(name, c, col, size) {
-  var s = (size || 34) / 24;
-  return '<g transform="translate(' + (c[0] - 12 * s) + "," + (c[1] - 12 * s) + ") scale(" + s + ')" style="stroke:' + col + ";fill:" + col + '">' + ICON[name] + "</g>";
+// ---------- power flow: isometric scene ----------
+// World units on the floor (x right-down, y left-down, z up) projected to the 640x360 view.
+function iso(x, y, z) { return [320 + (x - y) * 0.866, 172 + (x + y) * 0.5 - (z || 0)]; }
+function pts(a) { return a.map(function (p) { var q = iso(p[0], p[1], p[2]); return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" "); }
+// box faces visible from the front: top, left-front (y = y1), right-front (x = x1)
+function isoBox(x0, y0, x1, y1, h, cls) {
+  return '<g class="' + cls + '">' +
+    '<polygon class="fl" points="' + pts([[x0, y1, 0], [x1, y1, 0], [x1, y1, h], [x0, y1, h]]) + '"/>' +
+    '<polygon class="fr" points="' + pts([[x1, y0, 0], [x1, y1, 0], [x1, y1, h], [x1, y0, h]]) + '"/>' +
+    '<polygon class="ft" points="' + pts([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]]) + '"/>' +
+    '<polyline class="edge" points="' + pts([[x0, y1, h], [x1, y1, h], [x1, y0, h]]) + '"/>' +
+    '<line class="edge" x1="' + iso(x1, y1, 0)[0] + '" y1="' + iso(x1, y1, 0)[1] + '" x2="' + iso(x1, y1, h)[0] + '" y2="' + iso(x1, y1, h)[1] + '"/></g>';
 }
-function pfBattery(c, col) {
-  var w = 44, h = 22, x = c[0] - w / 2 - 2, y = c[1] - h / 2;
-  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5" style="fill:none;stroke:' + col + ';stroke-width:2.2"/>' +
-    '<rect x="' + (x + w + 1) + '" y="' + (y + 6) + '" width="4" height="10" rx="1.5" style="fill:' + col + '"/>' +
-    '<rect id="pfBatFill" x="' + (x + 3) + '" y="' + (y + 3) + '" width="0" height="' + (h - 6) + '" rx="2.5"/>';
+// a floor cable with light gliding along it (a repeating gradient that slides: smooth, no dashes)
+function isoWire(id, a, b, col, dur, live, reverse) {
+  var A = iso(a[0], a[1], 0), B = iso(b[0], b[1], 0), dx = B[0] - A[0], dy = B[1] - A[1], len = Math.sqrt(dx * dx + dy * dy);
+  var ux = dx / len, uy = dy / len, per = 150, d = "M" + A[0].toFixed(1) + " " + A[1].toFixed(1) + " L" + B[0].toFixed(1) + " " + B[1].toFixed(1);
+  var h = '<path class="w-glow" style="stroke:' + col + '" d="' + d + '"/><path class="w-base" style="stroke:' + col + '" d="' + d + '"/>';
+  if (!live) return h;
+  var s = reverse ? -1 : 1, g = id + "G";
+  h += '<linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="' + A[0] + '" y1="' + A[1] + '" x2="' + (A[0] + ux * per) + '" y2="' + (A[1] + uy * per) + '">' +
+    (reverse
+      ? '<stop offset="0" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".04" style="stop-color:#fff;stop-opacity:1"/><stop offset=".1" style="stop-color:' + col + ';stop-opacity:1"/><stop offset=".5" style="stop-color:' + col + ';stop-opacity:0"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:0"/>'
+      : '<stop offset="0" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".5" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".9" style="stop-color:' + col + ';stop-opacity:1"/><stop offset=".96" style="stop-color:#fff;stop-opacity:1"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:0"/>') +
+    '<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="' + (s * ux * per).toFixed(1) + " " + (s * uy * per).toFixed(1) + '" dur="' + dur.toFixed(2) + 's" repeatCount="indefinite"/></linearGradient>' +
+    '<path class="w-beam" filter="url(#pfGlow)" style="stroke:url(#' + g + ')" d="' + d + '"/>';
+  return h;
 }
-// One energy stream: a thin colored line with soft light "comets" gliding along it
-// (a repeating gradient that slides, so there are no dash ends or separate dots).
-var PF_AXIS = {pfGrid: [136, 140, "x"], pfLoad: [374, 140, "x"], pfBat: [320, 194, "y"], pfByp: [110, 40, "x"]};
-function pfStream(id, d, col, dur, reverse) {
-  var a = PF_AXIS[id], per = 120, g = id + "Lg", x0 = a[0], y0 = a[1];
-  var c = a[2] === "x" ? 'x1="' + x0 + '" y1="0" x2="' + (x0 + per) + '" y2="0"' : 'x1="0" y1="' + y0 + '" x2="0" y2="' + (y0 + per) + '"';
-  var mv = (reverse ? -per : per), to = a[2] === "x" ? mv + " 0" : "0 " + mv;
-  var t = (dur * per / 130).toFixed(2);
-  return '<linearGradient id="' + g + '" gradientUnits="userSpaceOnUse" spreadMethod="repeat" ' + c + '>' +
-      (reverse
-        ? '<stop offset="0" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".06" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".12" style="stop-color:' + col + ';stop-opacity:1"/><stop offset=".55" style="stop-color:' + col + ';stop-opacity:0"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:0"/>'
-        : '<stop offset="0" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".45" style="stop-color:' + col + ';stop-opacity:0"/><stop offset=".88" style="stop-color:' + col + ';stop-opacity:1"/><stop offset=".94" style="stop-color:#fff;stop-opacity:.95"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:0"/>') +
-      '<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="' + to + '" dur="' + t + 's" repeatCount="indefinite"/></linearGradient>' +
-    '<path class="bed" style="stroke:' + col + '" d="' + d + '"/>' +
-    '<path class="beam" filter="url(#pfGlow)" style="stroke:url(#' + g + ')" d="' + d + '"/>';
+function isoLabel(id, x, y, anchor) {
+  return '<g class="plab" text-anchor="' + anchor + '"><text class="pv" x="' + x + '" y="' + y + '"><tspan class="pd" id="' + id + 'D">●</tspan> <tspan id="' + id + 'V"></tspan></text>' +
+    '<text class="pc" x="' + x + '" y="' + (y + 19) + '" id="' + id + 'C"></text></g>';
 }
-function pfNode(c, r, col, on) {
-  var g = "pfG" + c[0] + "_" + c[1];
-  return '<radialGradient id="' + g + '" cx="50%" cy="35%" r="70%"><stop offset="0" style="stop-color:' + col + ';stop-opacity:.22"/><stop offset="1" style="stop-color:' + col + ';stop-opacity:.04"/></radialGradient>' +
-    (on ? '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (r + 6) + '" style="fill:' + col + ';opacity:.10"/>' : "") +
-    '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" style="fill:var(--card)"/>' +
-    '<circle class="node" cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" style="fill:url(#' + g + ');stroke:' + col + ';stroke-width:2.5"/>';
-}
-function pfPill(id, x, y) {
-  return '<g id="' + id + '" class="pill" transform="translate(' + x + ',' + y + ')"><rect x="-30" y="-12" width="60" height="24" rx="12"/><text text-anchor="middle" y="4.5"></text></g>';
-}
-function pfSetPill(id, text, col) {
-  var g = $(id); if (!g) return;
-  g.style.display = text ? "" : "none"; if (!text) return;
-  var tx = g.querySelector("text"), r = g.querySelector("rect");
-  tx.textContent = text; tx.style.fill = col;
-  var w = Math.max(44, tx.getComputedTextLength() + 22);
-  r.setAttribute("x", -w / 2); r.setAttribute("width", w); r.style.stroke = col;
-}
+// world anchors
+var UPSB = [0, 0, 62, 62, 150], RACK = [150, -44, 214, 18, 92];
+var W_MAINS = [[34, 330], [34, 62]], W_LOAD = [[62, 8], [150, 8]];
 var pfKey = "";
 function renderFlow(ok, st, v) {
   var ob = has(st, "OB"), cal = has(st, "CAL"), byp = has(st, "BYPASS"), chrg = has(st, "CHRG"), off = has(st, "OFF"), lb = has(st, "LB");
@@ -750,63 +743,71 @@ function renderFlow(ok, st, v) {
   var gridOn = ok && !ob && !(vin != null && vin < 50);
   var batMode = !ok ? "idle" : (ob || cal) ? "out" : chrg ? "in" : "idle";
   var loadOn = ok && !off;
-  var dur = Math.max(1.1, 3.2 - (ld || 0) * 0.04);
+  var dur = Math.max(0.9, 2.8 - (ld || 0) * 0.035);
   var C = {grid: "var(--fGrid)", out: "var(--fOut)", chg: "var(--fChg)", dis: "var(--fDis)", byp: "var(--fByp)", bad: "var(--bad)", mut: "var(--mut)"};
-  var cGrid = !ok ? C.mut : gridOn ? C.grid : C.bad;
-  var cLoad = !loadOn ? C.mut : C.out;
   var cBat = !ok ? C.mut : batMode === "out" ? C.dis : C.chg;
-  var cUps = !ok ? C.mut : byp ? C.byp : ob || lb ? C.dis : "var(--ok)";
-  var mood = !ok ? "bad" : lb ? "bad" : ob || byp ? "warn" : cal ? "info" : "ok";
+  var cUps = !ok ? C.bad : lb ? C.bad : ob || byp ? C.dis : cal ? "var(--info)" : "var(--ok)";
+  var mood = !ok || lb ? "bad" : ob || byp ? "warn" : cal ? "info" : "ok";
   $("stCard").setAttribute("data-mood", mood);
   var key = [ok, gridOn, batMode, loadOn, byp, ob, cal, lb, dur.toFixed(1)].join("|");
   if (key !== pfKey) {
     pfKey = key;
-    var P = PF, h = "";
-    h += '<defs><filter id="pfGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="360"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
-      '<path id="pfGrid" d="' + PATHS.grid + '"/><path id="pfLoad" d="' + PATHS.load + '"/><path id="pfBat" d="' + PATHS.bat + '"/><path id="pfByp" d="' + PATHS.bypass + '"/></defs>';
-    h += '<path class="track" d="' + PATHS.grid + '"/><path class="track" d="' + PATHS.load + '"/><path class="track" d="' + PATHS.bat + '"/>';
-    if (byp) h += '<path class="track" d="' + PATHS.bypass + '"/>' + pfStream("pfByp", PATHS.bypass, C.byp, dur * 1.6);
-    if (ok && gridOn && !byp) h += pfStream("pfGrid", PATHS.grid, C.grid, dur);
-    if (ok && !gridOn) h += '<path class="dead" style="stroke:' + C.bad + '" d="' + PATHS.grid + '"/>' +
-      '<g transform="translate(201,140)"><circle r="14" style="fill:var(--card);stroke:' + C.bad + ';stroke-width:2"/><path d="M-5-5 5 5M5-5-5 5" style="stroke:' + C.bad + ';stroke-width:2.4;stroke-linecap:round"/></g>';
-    if (loadOn && !byp) h += pfStream("pfLoad", PATHS.load, C.out, dur);
-    if (batMode === "out") h += pfStream("pfBat", PATHS.bat, C.dis, Math.max(0.9, dur * 0.7), true);
-    if (batMode === "in") h += pfStream("pfBat", PATHS.bat, C.chg, 2.6);
-    // UPS: slow orbit while energy flows, pulse while on battery / testing
-    if (ok) h += '<circle cx="' + P.ups[0] + '" cy="' + P.ups[1] + '" r="' + (P.RU + 9) + '" class="orbit" stroke-dasharray="70 330" style="stroke:' + cUps + '"><animateTransform attributeName="transform" type="rotate" from="0 ' + P.ups[0] + ' ' + P.ups[1] + '" to="360 ' + P.ups[0] + ' ' + P.ups[1] + '" dur="' + (ob ? 6 : 14) + 's" repeatCount="indefinite"/></circle>';
-    if (ok && (ob || cal)) h += '<circle cx="' + P.ups[0] + '" cy="' + P.ups[1] + '" r="' + P.RU + '" style="fill:none;stroke:' + cUps + ';stroke-width:2"><animate attributeName="r" values="' + P.RU + ";" + (P.RU + 22) + '" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;0" dur="1.8s" repeatCount="indefinite"/></circle>';
-    h += pfNode(P.grid, P.R, cGrid, ok && gridOn) + pfIcon("grid", P.grid, cGrid);
-    h += pfNode(P.ups, P.RU, cUps, ok) + pfIcon("ups", P.ups, cUps, 40);
-    h += pfNode(P.load, P.R, cLoad, loadOn) + pfIcon("load", P.load, cLoad);
-    h += pfNode(P.bat, P.R, cBat, batMode !== "idle") + pfBattery(P.bat, cBat);
-    h += pfPill("pfPGrid", 201, 112) + pfPill("pfPLoad", 439, 112) + pfPill("pfPBat", 268, 221);
-    h += '<text class="lbl" x="' + P.grid[0] + '" y="78" text-anchor="middle" id="pfGridL"></text>';
-    h += '<text class="val" x="' + P.grid[0] + '" y="211" text-anchor="middle" id="pfGridV"></text><text class="sub" x="' + P.grid[0] + '" y="230" text-anchor="middle" id="pfGridS"></text>';
-    h += '<text class="lbl" x="320" y="62" text-anchor="middle" id="pfUpsL"></text>';
-    h += '<text class="lbl" x="' + P.load[0] + '" y="78" text-anchor="middle" id="pfLoadL"></text>';
-    h += '<text class="val" x="' + P.load[0] + '" y="211" text-anchor="middle" id="pfLoadV"></text><text class="sub" x="' + P.load[0] + '" y="230" text-anchor="middle" id="pfLoadS"></text>';
-    h += '<text class="lbl" x="382" y="272" id="pfBatL"></text><text class="val" x="382" y="297" id="pfBatV"></text><text class="sub" x="382" y="316" id="pfBatS"></text>';
+    var h = '<defs><filter id="pfGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="360"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<radialGradient id="pfFloor" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--floor);stop-opacity:1"/><stop offset="1" style="stop-color:var(--floor);stop-opacity:0"/></radialGradient>' +
+      '<radialGradient id="pfShadow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:#000;stop-opacity:var(--shadowA)"/><stop offset="1" style="stop-color:#000;stop-opacity:0"/></radialGradient>' +
+      '<linearGradient id="pfCell" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:' + cBat + ';stop-opacity:1"/><stop offset="1" style="stop-color:' + cBat + ';stop-opacity:.55"/></linearGradient></defs>';
+    // floor light and contact shadows
+    h += '<ellipse cx="330" cy="236" rx="300" ry="110" fill="url(#pfFloor)"/>';
+    var su = iso(31, 31, 0), sr = iso(182, -13, 0);
+    h += '<ellipse cx="' + su[0] + '" cy="' + (su[1] + 4) + '" rx="78" ry="36" fill="url(#pfShadow)"/><ellipse cx="' + sr[0] + '" cy="' + (sr[1] + 4) + '" rx="74" ry="32" fill="url(#pfShadow)"/>';
+    // cables
+    if (byp) {
+      var A = iso(W_MAINS[0][0], W_MAINS[0][1], 0), B = iso(RACK[0] + 20, RACK[3], 0);
+      h += '<path class="w-glow" style="stroke:' + C.byp + '" d="M' + A + ' Q330 360 ' + B + '"/><path class="w-base" style="stroke:' + C.byp + ';opacity:1" d="M' + A + ' Q330 360 ' + B + '"/>';
+      h += isoWire("pfL", W_LOAD[0], W_LOAD[1], C.mut, dur, false);
+      h += isoWire("pfM", W_MAINS[0], W_MAINS[1], C.grid, dur, true);
+    } else {
+      h += ok && !gridOn ? isoWire("pfM", W_MAINS[0], W_MAINS[1], C.bad, dur, false) : isoWire("pfM", W_MAINS[0], W_MAINS[1], ok ? C.grid : C.mut, dur, ok && gridOn);
+      h += isoWire("pfL", W_LOAD[0], W_LOAD[1], loadOn ? C.out : C.mut, dur, loadOn);
+    }
+    if (ok && !gridOn) { var m = iso(W_MAINS[0][0], 190, 0); h += '<g transform="translate(' + m + ')"><circle r="10" class="xchip"/><path d="M-3.6-3.6 3.6 3.6M3.6-3.6-3.6 3.6" style="stroke:var(--bad);stroke-width:2;stroke-linecap:round"/></g>'; }
+    var ms = iso(W_MAINS[0][0], W_MAINS[0][1], 0);
+    h += '<circle cx="' + ms[0] + '" cy="' + ms[1] + '" r="4" style="fill:' + (ok && gridOn ? C.grid : ok ? C.bad : C.mut) + '"/>';
+    // the UPS: a tower with the battery glowing inside its front face
+    h += isoBox(UPSB[0], UPSB[1], UPSB[2], UPSB[3], UPSB[4], "box ups");
+    var bx0 = 22, bx1 = 40, bz0 = 16, bz1 = 118, f = Math.max(0, Math.min(1, (chg == null ? 0 : chg) / 100)), bz = bz0 + (bz1 - bz0) * f;
+    h += '<polygon class="cellbg" points="' + pts([[bx0, 62, bz0], [bx1, 62, bz0], [bx1, 62, bz1], [bx0, 62, bz1]]) + '"/>';
+    if (f > 0) h += '<polygon id="pfCellFill" filter="url(#pfGlow)" style="fill:url(#pfCell)" points="' + pts([[bx0, 62, bz0], [bx1, 62, bz0], [bx1, 62, bz], [bx0, 62, bz]]) + '"/>';
+    if (ok && batMode !== "idle" && f > 0) {
+      var c0 = iso(bx0, 62, bz0), up = batMode === "in";
+      h += '<linearGradient id="pfSweep" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="' + c0[1] + '" x2="0" y2="' + (c0[1] - 60) + '"><stop offset="0" style="stop-color:#fff;stop-opacity:0"/><stop offset=".8" style="stop-color:#fff;stop-opacity:0"/><stop offset=".92" style="stop-color:#fff;stop-opacity:.55"/><stop offset="1" style="stop-color:#fff;stop-opacity:0"/>' +
+        '<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="0 ' + (up ? -60 : 60) + '" dur="1.6s" repeatCount="indefinite"/></linearGradient>' +
+        '<polygon style="fill:url(#pfSweep)" points="' + pts([[bx0, 62, bz0], [bx1, 62, bz0], [bx1, 62, bz], [bx0, 62, bz]]) + '"/>';
+    }
+    // status light on the right face, and a slim display slot
+    h += '<polyline class="led" filter="url(#pfGlow)" style="stroke:' + cUps + '" points="' + pts([[62, 18, 134], [62, 44, 134]]) + '"/>';
+    h += '<polygon class="slot" points="' + pts([[10, 62, 132], [52, 62, 132], [52, 62, 138], [10, 62, 138]]) + '"/>';
+    if (ok && (ob || cal || lb)) { var tp = iso(31, 31, 150); h += '<ellipse cx="' + tp[0] + '" cy="' + tp[1] + '" rx="44" ry="25" style="fill:none;stroke:' + cUps + ';stroke-width:1.5"><animate attributeName="rx" values="40;70" dur="1.8s" repeatCount="indefinite"/><animate attributeName="ry" values="23;40" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="1.8s" repeatCount="indefinite"/></ellipse>'; }
+    // the load: a small server rack
+    h += isoBox(RACK[0], RACK[1], RACK[2], RACK[3], RACK[4], "box rack");
+    for (var z = 16; z < 88; z += 18) {
+      h += '<polyline class="slot" points="' + pts([[RACK[0] + 8, RACK[3], z], [RACK[2] - 8, RACK[3], z], [RACK[2] - 8, RACK[3], z + 11], [RACK[0] + 8, RACK[3], z + 11]]) + '"/>';
+      var l = iso(RACK[0] + 14, RACK[3], z + 5.5);
+      h += '<circle cx="' + l[0] + '" cy="' + l[1] + '" r="1.8" style="fill:' + (loadOn ? C.out : C.mut) + '"' + (loadOn ? '><animate attributeName="opacity" values="1;.35;1" dur="' + (1.2 + z / 40).toFixed(1) + 's" repeatCount="indefinite"/></circle>' : "/>");
+    }
+    // labels
+    h += isoLabel("pfM", 22, 262, "start") + isoLabel("pfU", 250, 92, "end") + isoLabel("pfB", 330, 288, "middle") + isoLabel("pfL", 532, 150, "start");
     $("pf").innerHTML = h;
   }
-  var bv = battVolt(v["battery.voltage"], v), fr = num(v["input.frequency"]);
-  var watts = ld != null && pw ? "≈ " + fmt(ld * pw / 100) + " W" : ld != null ? fmt(ld) + " %" : "";
-  $("pfGridL").textContent = t("mains");
-  $("pfGridV").textContent = !ok ? "—" : gridOn ? fmt(vin, 1) + " V" : t("absent");
-  $("pfGridV").style.fill = ok && !gridOn ? "var(--bad)" : "";
-  $("pfGridS").textContent = ok && gridOn && fr != null ? fmt(fr, 1) + " Hz" : "";
-  $("pfUpsL").textContent = "UPS" + (v["ups.type"] ? " · " + v["ups.type"] : "");
-  $("pfLoadL").textContent = t("loadNode");
-  $("pfLoadV").textContent = ld == null ? "—" : watts;
-  $("pfLoadS").textContent = (ld != null && pw ? fmt(ld) + "% · " : "") + (v["output.voltage"] ? fmt(num(v["output.voltage"]), 1) + " V" : "");
-  $("pfBatL").textContent = t("battery");
-  $("pfBatV").textContent = (chg != null ? fmt(chg) + "%" : "") + (bv != null ? (chg != null ? " · " : "") + fmt(bv, 0) + " V" : "");
-  $("pfBatS").textContent = !ok ? "" : batMode === "out" ? (cal && !ob ? t("testing") : t("battSupplying")) : batMode === "in" ? t("charging") : t("floatCharge");
-  $("pfBatS").style.fill = batMode === "out" ? "var(--fDis)" : batMode === "in" ? "var(--fChg)" : "";
-  pfSetPill("pfPGrid", ok && gridOn && !byp ? watts : "", C.grid);
-  pfSetPill("pfPLoad", loadOn && !byp ? watts : "", C.out);
-  pfSetPill("pfPBat", batMode === "out" ? (cal && !ob ? t("pillTest") : watts) : batMode === "in" ? t("pillChg") : "", batMode === "out" ? C.dis : C.chg);
-  var fill = $("pfBatFill"); if (fill) { var f = Math.max(0, Math.min(1, (chg || 0) / 100)); fill.setAttribute("width", (38 * f).toFixed(1));
-    fill.style.fill = chg == null ? "var(--mut)" : chg > 50 ? "var(--fChg)" : chg > 20 ? "var(--fDis)" : "var(--bad)"; }
+  var bv = battVolt(v["battery.voltage"], v), fr = num(v["input.frequency"]), ov = num(v["output.voltage"]);
+  var watts = ld != null && pw ? "≈ " + fmt(ld * pw / 100) + " W" : ld != null ? fmt(ld) + " %" : "—";
+  function setL(id, val, cap, col, capCol) { $(id + "V").textContent = val; $(id + "C").textContent = cap; $(id + "D").style.fill = col; $(id + "C").style.fill = capCol || ""; }
+  setL("pfM", !ok ? "—" : gridOn ? fmt(vin, 1) + " V" : t("absent"), t("mains") + (ok && gridOn && fr != null ? " · " + fmt(fr, 1) + " Hz" : ""), ok && gridOn ? C.grid : ok ? C.bad : C.mut, ok && !gridOn ? C.bad : "");
+  setL("pfU", ov != null && ok ? fmt(ov, 1) + " V" : "—", "UPS" + (v["ups.type"] ? " · " + v["ups.type"] : ""), cUps);
+  setL("pfL", loadOn ? watts : "—", t("loadNode") + (loadOn && ld != null && pw ? " · " + fmt(ld) + "%" : ""), loadOn ? C.out : C.mut);
+  setL("pfB", !ok ? "—" : (chg != null ? fmt(chg) + "%" : "") + (bv != null ? (chg != null ? " · " : "") + fmt(bv, 0) + " V" : ""),
+    !ok ? t("battery") : batMode === "out" ? "⚡ " + (cal && !ob ? t("testing") : t("battSupplying")) : batMode === "in" ? "⚡ " + t("charging") : t("battery") + " · " + t("floatCharge"),
+    cBat, batMode === "out" ? C.dis : batMode === "in" ? C.chg : "");
 }
 
 // ---------- battery test ----------

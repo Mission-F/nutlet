@@ -7,7 +7,9 @@ It uses about **1 MB of RAM**. The page and its charts are drawn by your browser
 
 *[Leggi in italiano](README.it.md)*
 
-![Nutlet overview](docs/overview.jpg)
+![Nutlet, dark theme](docs/overview.jpg)
+
+![Nutlet, light theme](docs/overview-light.jpg)
 
 ## The idea: light *and* complete
 
@@ -41,8 +43,8 @@ The result is a ~4 MB image (busybox included). On TrueNAS SCALE the container u
 | What you see | Details |
 |---|---|
 | **Status at a glance** | On mains, on battery, battery test, low battery, bypass, overload, replace battery, lost contact. All in plain words, with a big icon and a colored banner. |
-| **Live power flow** | A modern diagram in the style of home-battery apps: mains → UPS → load, with the battery under the UPS. Each energy stream has its own color (mains blue, UPS output violet, battery green when charging and amber when it feeds the load), with light gliding along the lines and the power shown on them. If mains fails, the line turns red and the battery takes over. The card background tints to match the state. |
-| **Gauges** | Battery charge, load (with estimated watts), internal temperature. On Megatec/Q1 UPSes (`nutdrv_qx`, `blazer_*`), whose reported charge is unreliable, the charge is estimated from the battery voltage. |
+| **Live power flow** | An isometric scene in the style of modern home-battery apps. The UPS tower has its battery glowing inside, to its charge level. Mains comes in from the left and the server rack sits on the right. Thin lines carry light in the direction of the energy, each in its own color: mains cyan, load blue, battery green when charging and amber when it feeds the load. If mains fails, its line turns red and the battery takes over. Minimal labels show the live values, and the scene tints to match the state. |
+| **Key figures** | Battery charge, load (with estimated watts), internal temperature, in large type with a progress bar. On Megatec/Q1 UPSes (`nutdrv_qx`, `blazer_*`), whose reported charge is unreliable, the charge is estimated from the battery voltage. |
 | **Tiles** | Input and output voltage with deviation from nominal, frequency, power, battery voltage, runtime. |
 | **Charts** | Voltages, load, battery (charge + voltage), temperature + frequency. Ranges: 1 h / 6 h / 24 h / 3 / 7 days, hover tooltips, on-battery periods highlighted. |
 | **Automatic shutdown plan** | Shows which machine shuts down after how long on battery, with a live countdown during an outage. |
@@ -51,7 +53,7 @@ The result is a ~4 MB image (busybox included). On TrueNAS SCALE the container u
 | **All UPS data** | Every NUT variable, grouped and translated, searchable. |
 | **Battery test** *(optional)* | One-click quick test (~10 s) or 1-minute test, with a clear **Battery OK / Keep an eye on it / Problem** verdict and a history. |
 | **Optional login** | Off by default. The ⚙ button lets you set a username and password (see below). |
-| **Extras** | English / Italian (automatic), light / dark theme, mobile friendly, Prometheus metrics at `/data/metrics.txt`. |
+| **Extras** | English / Italian (automatic), refined light and dark themes, mobile friendly, Prometheus metrics at `/data/metrics.txt`. |
 
 ![Power outage](docs/outage.jpg)
 

@@ -7,7 +7,9 @@ Usa circa **1 MB di RAM**: la pagina e i grafici li disegna il tuo browser, non 
 
 *[Read in English](README.md)*
 
-![Nutlet](docs/overview.jpg)
+![Nutlet, tema scuro](docs/overview.jpg)
+
+![Nutlet, tema chiaro](docs/overview-light.jpg)
 
 ![Blackout](docs/outage.jpg)
 
@@ -41,12 +43,13 @@ Su TrueNAS SCALE il container usa circa **1,2 MiB di RAM** e lo 0% di CPU.
 ## Cosa mostra
 
 - **Lo stato in parole semplici**: da rete, a batteria, test in corso, batteria scarica, bypass, sovraccarico, batterie da sostituire.
-- **Il flusso di energia dal vivo**, moderno come nelle app delle batterie domestiche:
-  - rete → UPS → carico, con la batteria sotto l'UPS;
-  - ogni corrente ha il suo colore: rete blu, uscita dell'UPS viola, batteria verde quando si carica e arancione quando alimenta;
-  - una scia di luce scorre lungo le linee, con la potenza scritta sopra;
-  - se manca la rete, la linea diventa rossa e la batteria prende il posto della rete;
-  - lo sfondo cambia tinta in base allo stato.
+- **Il flusso di energia dal vivo**, in una scena isometrica moderna come nelle app delle batterie domestiche:
+  - la torre dell'UPS ha la batteria che si illumina dentro, fino al livello di carica;
+  - la rete arriva da sinistra e il rack dei server è a destra;
+  - linee sottili con la luce che scorre nella direzione della corrente, ciascuna con il suo colore: rete azzurra, carico blu, batteria verde quando si carica e arancione quando alimenta;
+  - se manca la rete, la sua linea diventa rossa e la batteria prende il posto della rete;
+  - etichette minimali con i valori dal vivo, e la scena che cambia tinta in base allo stato.
+- **Tema scuro e chiaro** curati, in stile app.
 - **Gli indicatori**: carica, carico in watt stimati, temperatura. Sugli UPS Megatec/Q1 (`nutdrv_qx`, `blazer_*`), che danno una carica inaffidabile, la carica è stimata dalla tensione della batteria.
 - **I grafici** di tensioni, carico, batteria, temperatura e frequenza, da 1 ora a 7 giorni, con i periodi a batteria evidenziati.
 - **Il piano di spegnimento**: chi si spegne e dopo quanto, con il conto alla rovescia durante un blackout.
