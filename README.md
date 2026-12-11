@@ -1,0 +1,158 @@
+# ⚡ Nutlet
+
+**A tiny, good-looking web dashboard for your UPS, built on [NUT (Network UPS Tools)](https://networkupstools.org/).**
+It uses about **1 MB of RAM**. The page and its charts are drawn by your browser, not by the server.
+
+*[Leggi in italiano](README.it.md)*
+
+![Nutlet overview](docs/overview.jpg)
+
+## Why
+
+Most NUT web interfaces need Node.js, Python, PHP or a database, which means 100+ MB of RAM just to show a handful of numbers.
+Nutlet is just **busybox**:
+
+- `nc` and `awk` read the NUT server every 10 seconds;
+- they write a few small static files: the current state as JSON, plus history and events as CSV;
+- `busybox httpd` serves those files;
+- your browser draws everything else: gauges, charts, tooltips, light/dark theme.
+
+The result is a ~4 MB image (busybox included). On TrueNAS SCALE the container uses about **1.2 MiB of RAM** and 0% CPU.
+
+## Features
+
+| What you see | Details |
+|---|---|
+| **Status at a glance** | On mains, on battery, battery test, low battery, bypass, overload, replace battery, lost contact. All in plain words, with a big icon and a colored banner. |
+| **Power flow** | Mains → UPS → load, plus battery, with animated arrows. |
+| **Gauges** | Battery charge, load (with estimated watts), internal temperature. |
+| **Tiles** | Input and output voltage with deviation from nominal, frequency, power, battery voltage, runtime. |
+| **Charts** | Voltages, load, battery (charge + voltage), temperature + frequency. Ranges: 1 h / 6 h / 24 h / 3 / 7 days, hover tooltips, on-battery periods highlighted. |
+| **Automatic shutdown plan** | Shows which machine shuts down after how long on battery, with a live countdown during an outage. |
+| **Events** | Log of every status change: power failures, returns, lost contact. |
+| **Connected computers** | NUT clients currently logged in (the ones that will receive the shutdown order). |
+| **All UPS data** | Every NUT variable, grouped and translated, searchable. |
+| **Battery test** *(optional)* | One-click quick test (~10 s) or 1-minute test, with a clear **Battery OK / Keep an eye on it / Problem** verdict and a history. |
+| **Extras** | English / Italian (automatic), light / dark theme, mobile friendly, Prometheus metrics at `/data/metrics.txt`. |
+
+![Charts](docs/charts.jpg)
+
+## Quick start (Docker Compose)
+
+You need a running NUT server (`upsd`) that accepts connections from the network.
+That is the case on TrueNAS, Synology, OpenMediaVault, Proxmox, a Raspberry Pi with NUT… Then:
+
+```yaml
+services:
+  nutlet:
+    image: ghcr.io/mission-f/nutlet:latest
+    ports:
+      - "8098:8098"
+    environment:
+      NUT_HOST: "192.168.1.10"   # where upsd runs
+      UPS_NAME: "ups"            # name of the UPS on that server
+    volumes:
+      - nutlet-data:/app/www/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 16m
+    restart: unless-stopped
+volumes:
+  nutlet-data:
+```
+
+```bash
+docker compose up -d
+```
+
+Open `http://<your-host>:8098`. A full example with every option is in [`compose.yaml`](compose.yaml).
+
+### TrueNAS SCALE
+
+1. **System → Services → UPS**: make sure the service is running and *Remote Monitor* is enabled.
+2. **Apps → Discover Apps → ⋮ → Install via YAML**: paste the compose above.
+   - Set `NUT_HOST` to the TrueNAS IP and pick a free port, e.g. `"30224:8098"`.
+   - To keep the data in a dataset instead of a Docker volume, use a host path, e.g. `- /mnt/pool/apps/nutlet:/app/www/data`.
+     Then add `user: "568:568"` and make the folder writable by the `apps` user.
+3. Done. In the Apps list you'll see it using about 1 MiB of RAM.
+
+## Configuration
+
+All settings are environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `NUT_HOST` | `127.0.0.1` | NUT server address |
+| `NUT_PORT` | `3493` | NUT server port |
+| `UPS_NAME` | `ups` | UPS name on the NUT server (`upsc -l`) |
+| `TITLE` | UPS model | Page title |
+| `UPS_POWER_W` | – | UPS rated power in watts, used to show the load in W (uses `ups.realpower.nominal` if the UPS reports it) |
+| `SHUTDOWN_PLAN` | – | Display only: `Name@host=seconds,…` e.g. `Backup NAS@192.168.1.20=120,Main NAS@192.168.1.10=180` |
+| `CLIENT_NAMES` | – | Friendly names for NUT clients: `ip=Name,…` |
+| `UI_LANG` | browser | `en` or `it` |
+| `NUT_CMD_USER` / `NUT_CMD_PASS` | – | Enable the battery-test button (see below) |
+| `PORT` | `8098` | Port inside the container |
+| `INTERVAL` | `10` | Seconds between reads |
+| `HIST_EVERY` | `3` | Store one history point every N reads (default: every 30 s) |
+| `HIST_MAX` | `20160` | History points kept (default: 7 days) |
+
+## Battery test (optional)
+
+![Battery test](docs/battery-test.jpg)
+
+By default Nutlet is **read-only**: it never sends anything to your UPS.
+To enable the test button, create a NUT user that may run **only** battery tests, and give its credentials to Nutlet.
+
+In `upsd.users` on the NUT server (on **TrueNAS**: *System → Services → UPS → Extra users*):
+
+```ini
+[nutlet]
+    password = a-long-random-password
+    instcmds = test.battery.start.quick
+    instcmds = test.battery.start
+    instcmds = test.battery.stop
+```
+
+Then set `NUT_CMD_USER=nutlet` and `NUT_CMD_PASS=…` on the container.
+
+How it works:
+- **Quick test** uses `test.battery.start.quick`, about 10 seconds.
+- **1-minute test** uses `test.battery.start` with 60 s.
+- Nutlet follows the UPS status and the battery voltage during the test:
+  - **Battery OK** means the UPS ran the test and the voltage stayed well above the low-battery threshold.
+  - **Keep an eye on it** means the voltage got close to that threshold.
+  - **Problem** means the UPS reported low battery or *replace battery* during the test.
+- Only those three commands can be sent, only one test at a time, and never while already on battery.
+- Deep discharge tests and commands like `load.off` are not exposed, and the NUT user above couldn't run them anyway.
+
+Your UPS must support these commands. Check with `upscmd -l ups`.
+
+## Data and API
+
+Everything lives in `/app/www/data`, also reachable over HTTP:
+
+| File | Content |
+|---|---|
+| `now.json` | Current variables, connected clients, available commands |
+| `history.csv` | `ts,input_v,output_v,load,charge,temp,freq,battery_v,status` |
+| `events.csv` | `ts,previous_status,new_status` |
+| `tests.csv` | Battery test results |
+| `metrics.txt` | Prometheus text format (`ups_*` gauges) |
+
+## Security notes
+
+- The container runs as an unprivileged user with a read-only filesystem, no capabilities and a 16 MB memory limit.
+- Nutlet has **no login**. Expose it only on your LAN or behind a reverse proxy with authentication. Anyone who can open the page can see the UPS data and, if you enabled it, start a short battery test.
+- The NUT test password is used only inside the container. It is never written to the web-served data folder.
+
+## Tested with
+
+- TrueNAS SCALE 25.10 (NUT 2.8.0) with an ELIT NS6000 online UPS (`nutdrv_qx`, Megatec protocol), plus an OpenMediaVault NUT client.
+
+Different UPSes report different variables. Nutlet shows whatever your UPS provides and hides what it doesn't.
+Issues and pull requests are welcome.
+
+## License
+
+[MIT](LICENSE)

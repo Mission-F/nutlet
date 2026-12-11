@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2334d399' d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0f17;--bg2:#111827;--card:#151c2b;--card2:#1b2436;--line:#263149;--txt:#e6ebf5;--mut:#8a96ad;
+  --ok:#34d399;--warn:#fbbf24;--bad:#f87171;--info:#60a5fa;--vio:#a78bfa;--cyan:#22d3ee;--pink:#f472b6;
+  --shadow:0 10px 30px rgba(0,0,0,.35);--r:18px;
+}
+html[data-theme=light]{
+  --bg:#eef2f8;--bg2:#e6ebf4;--card:#ffffff;--card2:#f5f7fb;--line:#dde3ee;--txt:#0f172a;--mut:#5b6780;
+  --shadow:0 8px 24px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+  color:var(--txt);background:radial-gradient(1200px 600px at 10% -10%,rgba(52,211,153,.10),transparent 60%),
+  radial-gradient(900px 500px at 110% 0%,rgba(96,165,250,.10),transparent 60%),var(--bg);min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(52,211,153,.25),rgba(96,165,250,.25));border:1px solid var(--line)}
+.logo svg{width:26px;height:26px}
+h1{font-size:20px;margin:0;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:13px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut)}
+.dot.live{animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px}
+.btn:hover{border-color:var(--info)}
+.btn.on{background:var(--info);border-color:var(--info);color:#fff}
+.btn.big{padding:12px 18px;font-size:15px;font-weight:600;border-radius:14px}
+.btn.big.ok{background:var(--ok);border-color:var(--ok);color:#06281c}
+.btn.big.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.grid{display:grid;gap:16px}
+.g-hero{grid-template-columns:1.25fr 1fr}
+.g-gauges{grid-template-columns:repeat(3,1fr)}
+.g-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g-charts{grid-template-columns:repeat(2,1fr)}
+.g-2{grid-template-columns:1fr 1fr}
+@media (max-width:980px){.g-hero,.g-charts,.g-2{grid-template-columns:1fr}}
+@media (max-width:560px){.g-gauges{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.mt{margin-top:16px}
+.status{display:flex;gap:18px;align-items:center}
+.status .big{width:84px;height:84px;border-radius:22px;display:grid;place-items:center;flex:none;border:1px solid var(--line)}
+.status .big svg{width:44px;height:44px}
+.status h3{margin:0;font-size:26px}
+.status p{margin:4px 0 0;color:var(--mut)}
+.flow{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.node{padding:8px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.node small{display:block;color:var(--mut);font-weight:500}
+.arrow{flex:1;min-width:24px;height:4px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.arrow.on::after{content:"";position:absolute;inset:0;width:40%;border-radius:4px;background:var(--ok);animation:flow 1.4s linear infinite}
+.arrow.bat.on::after{background:var(--warn)}
+@keyframes flow{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.gauge{display:flex;flex-direction:column;align-items:center}
+.gauge svg{width:100%;max-width:210px;height:auto}
+.gauge .val{font-size:30px;font-weight:700;margin-top:-58px}
+.gauge .lbl{color:var(--mut);font-size:13px;margin-top:22px;text-align:center}
+.tile .k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font-size:24px;font-weight:700;margin-top:4px;white-space:nowrap}
+.tile .v small{font-size:13px;color:var(--mut);font-weight:500;margin-left:3px}
+.tile .h{font-size:12px;color:var(--mut);margin-top:2px}
+.chart{position:relative;height:220px}
+.chart canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:rgba(15,23,42,.92);color:#fff;border-radius:10px;padding:8px 10px;font-size:12px;
+  white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2;box-shadow:var(--shadow)}
+.tip b{display:block;margin-bottom:2px;font-weight:600;color:#cbd5e1}
+.ranges{display:flex;gap:6px;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
+.row .t{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
+@media (max-width:560px){.row{flex-wrap:wrap}.row .t{margin-left:0;width:100%}.flow{flex-wrap:nowrap}.node{padding:6px 8px;font-size:12px}.arrow{min-width:12px}.status .big{width:64px;height:64px}.status h3{font-size:22px}}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--line);color:var(--txt);white-space:nowrap}
+.tag.ok{background:rgba(52,211,153,.18);color:var(--ok)}
+.tag.warn{background:rgba(251,191,36,.18);color:var(--warn)}
+.tag.bad{background:rgba(248,113,113,.18);color:var(--bad)}
+.tag.info{background:rgba(96,165,250,.18);color:var(--info)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td code{font-size:12px;color:var(--mut)}
+tr.grp td{background:var(--bg2);font-weight:700;color:var(--info);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+input[type=search]{width:100%;max-width:280px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--txt);font:inherit;font-size:13px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+.bar{height:10px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--warn),var(--bad));width:0;transition:width .5s}
+.banner{display:none;margin-bottom:16px;padding:12px 16px;border-radius:14px;font-weight:600}
+.banner.bad{display:block;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.4);color:var(--bad)}
+.banner.warn{display:block;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);color:var(--warn)}
+.tres{margin-top:16px;border-radius:16px;display:none}
+.tres.show{display:flex;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--line);background:var(--bg2)}
+.tres .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;font-weight:800;flex:none}
+.tres h4{margin:0;font-size:20px}.tres p{margin:4px 0 0;color:var(--mut);font-size:13px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--info);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{margin-top:26px;color:var(--mut);font-size:12px;text-align:center}
+footer a{color:var(--mut)}
+.muted{color:var(--mut)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24"><path fill="#34d399" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+    <div>
+      <h1 id="title">UPS</h1>
+      <div class="sub" id="subtitle">…</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill"><span class="dot" id="liveDot"></span><span id="liveTxt">…</span></span>
+    <button class="btn" id="langBtn">EN/IT</button>
+    <button class="btn" id="themeBtn">◐</button>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <section class="grid g-hero">
+    <div class="card">
+      <h2><span data-t="status"></span> <span class="r muted" id="since"></span></h2>
+      <div class="status">
+        <div class="big" id="stIcon"></div>
+        <div><h3 id="stTitle">—</h3><p id="stDesc">—</p></div>
+      </div>
+      <div class="flow">
+        <div class="node"><span data-t="mains"></span> <small id="fIn">— V</small></div>
+        <div class="arrow" id="aIn"></div>
+        <div class="node">UPS <small id="fUps">—</small></div>
+        <div class="arrow" id="aOut"></div>
+        <div class="node"><span data-t="loadNode"></span> <small id="fOut">— W</small></div>
+      </div>
+      <div class="flow" style="margin-top:10px">
+        <div class="node"><span data-t="battery"></span> <small id="fBat">— V</small></div>
+        <div class="arrow bat" id="aBat"></div>
+        <div class="node muted" id="fBatTxt" style="font-weight:500">…</div>
+      </div>
+    </div>
+    <div class="card" id="planCard">
+      <h2><span data-t="autoShutdown"></span> <span class="r muted" data-t="ifPowerFails"></span></h2>
+      <div id="plan" class="list" style="max-height:none"></div>
+      <div class="bar" id="planBarWrap" style="display:none"><i id="planBar"></i></div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0" data-t="planNote"></p>
+    </div>
+  </section>
+
+  <section class="grid g-gauges mt">
+    <div class="card gauge"><h2 style="align-self:flex-start" data-t="battery"></h2><svg id="gCharge" viewBox="0 0 200 120"></svg><div class="val" id="vCharge">—</div><div class="lbl" id="lCharge"></div></div>
+    <div class="card gauge"><h2 style="align-self:flex-start" data-t="load"></h2><svg id="gLoad" viewBox="0 0 200 120"></svg><div class="val" id="vLoad">—</div><div class="lbl" id="lLoad"></div></div>
+    <div class="card gauge"><h2 style="align-self:flex-start" data-t="temperature"></h2><svg id="gTemp" viewBox="0 0 200 120"></svg><div class="val" id="vTemp">—</div><div class="lbl" data-t="internal"></div></div>
+  </section>
+
+  <section class="grid g-tiles mt" id="tiles"></section>
+
+  <section class="card mt" style="padding-bottom:10px">
+    <h2><span data-t="charts"></span> <span class="r ranges" id="ranges"></span></h2>
+  </section>
+  <section class="grid g-charts mt">
+    <div class="card"><h2><span data-t="voltages"></span> <span class="r legend"><span><i style="background:var(--info)"></i><span data-t="input"></span></span><span><i style="background:var(--ok)"></i><span data-t="output"></span></span></span></h2><div class="chart"><canvas id="cVolt"></canvas><div class="tip"></div></div></div>
+    <div class="card"><h2><span data-t="load"></span> <span class="r legend"><span><i style="background:var(--vio)"></i><span data-t="load"></span> %</span></span></h2><div class="chart"><canvas id="cLoad"></canvas><div class="tip"></div></div></div>
+    <div class="card"><h2><span data-t="battery"></span> <span class="r legend"><span><i style="background:var(--ok)"></i><span data-t="charge"></span> %</span><span><i style="background:var(--warn)"></i><span data-t="voltage"></span></span></span></h2><div class="chart"><canvas id="cBatt"></canvas><div class="tip"></div></div></div>
+    <div class="card"><h2><span data-t="tempFreq"></span> <span class="r legend"><span><i style="background:var(--pink)"></i>°C</span><span><i style="background:var(--cyan)"></i>Hz</span></span></h2><div class="chart"><canvas id="cTemp"></canvas><div class="tip"></div></div></div>
+  </section>
+
+  <section class="card mt hide" id="testCard">
+    <h2><span data-t="batteryTest"></span> <span class="r muted" data-t="loadStaysOn"></span></h2>
+    <div class="grid g-2">
+      <div>
+        <p style="margin:0 0 14px" data-t="testIntro"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn big ok" id="tQuick">▶ <span data-t="quickTest"></span></button>
+          <button class="btn big" id="tMinute">▶ <span data-t="minuteTest"></span></button>
+          <button class="btn big bad" id="tStop" style="display:none">■ <span data-t="stop"></span></button>
+        </div>
+        <div id="tResult" class="tres"></div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px" data-t="lastTests"></div>
+        <div class="list" id="tHist" style="max-height:240px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid g-2 mt">
+    <div class="card"><h2><span data-t="events"></span> <span class="r muted" id="evCount"></span></h2><div class="list" id="events"></div></div>
+    <div class="card">
+      <h2 data-t="device"></h2>
+      <dl class="kv" id="device"></dl>
+      <h2 class="mt"><span data-t="clients"></span> <span class="r muted" data-t="clientsNote"></span></h2>
+      <div class="list" id="clients" style="max-height:none"></div>
+    </div>
+  </section>
+
+  <section class="card mt">
+    <h2><span data-t="allData"></span> <span class="r"><input type="search" id="q"></span></h2>
+    <div style="overflow:auto"><table><thead><tr><th data-t="thName"></th><th data-t="thValue"></th><th data-t="thNut"></th></tr></thead><tbody id="vars"></tbody></table></div>
+  </section>
+
+  <footer><span data-t="footer"></span> · <a href="data/now.json">now.json</a> · <a href="data/history.csv">history.csv</a> · <a href="data/metrics.txt">Prometheus</a> · <a href="https://github.com/Mission-F/nutlet" target="_blank" rel="noopener">Nutlet</a></footer>
+</div>
+
+<script>
+"use strict";
+// ================= translations =================
+var I18N = {
+  en: {
+    status: "Status", mains: "Mains", loadNode: "Load", battery: "Battery", autoShutdown: "Automatic shutdown", ifPowerFails: "if mains power fails",
+    planNote: "Timers start when the UPS goes on battery. If power comes back first, nothing shuts down.",
+    load: "Load", temperature: "Temperature", internal: "inside the UPS", charts: "Charts", voltages: "Voltages", input: "Input", output: "Output",
+    charge: "Charge", voltage: "Voltage", tempFreq: "Temperature & frequency", batteryTest: "Battery test", loadStaysOn: "the load stays powered",
+    testIntro: "The UPS runs on batteries alone for a few seconds while the dashboard checks that the voltage holds up. The result appears below.",
+    quickTest: "Quick test · 10 s", minuteTest: "1-minute test", stop: "Stop", lastTests: "Recent tests", events: "Events", device: "Device",
+    clients: "Connected computers", clientsNote: "they receive the shutdown order", allData: "All UPS data", search: "Search…",
+    thName: "Name", thValue: "Value", thNut: "NUT variable", footer: "Refresh every 5 s · 7-day history",
+    live: "live", stale: "data stale for {0}", unreachable: "dashboard unreachable", waiting: "waiting for data…",
+    subtitle: "NUT server {0} · UPS \"{1}\"", since: "for {0}", ready: "ready", inT: "in {0}", shuttingDown: "shutting down", afterOnBatt: "after {0} on battery",
+    noPlan: "Set SHUTDOWN_PLAN to show who shuts down and when.",
+    chargeLbl: "charge", ofMax: "of maximum power", wOf: "≈ {0} W of {1} W",
+    tIn: "Mains input", tOut: "Output", tFreq: "Frequency", tPower: "Estimated power", tBatt: "Battery", tRun: "Runtime",
+    nominal: "nominal {0}", regulated: "regulated by the UPS", pctOf: "{0}% of {1} W", estByUps: "estimated by the UPS", notReported: "not reported by this UPS", na: "n/a",
+    battSupplying: "powering the load", charging: "charging", floatCharge: "float charge", perCell: "per cell · total {0}",
+    model: "Model", type: "Type", firmware: "Firmware", driver: "Driver", beeper: "Beeper", upsDelays: "UPS delays", nomCurrent: "Nominal current",
+    onlineDC: "Online double conversion", beeperOn: "enabled", beeperOff: "muted", delays: "shutdown {0} s · restart {1} s",
+    connected: "connected", none: "none", noClients: "No computer connected to the NUT server", noResults: "No results", noEvents: "No events yet",
+    eventsN: "{0} recorded", monStarted: "Monitoring started · {0}", commLost: "Lost contact with the NUT server", commBack: "Contact restored · {0}",
+    powerFail: "Power failure: running on battery", powerBack: "Power restored: back on mains",
+    histBuilding: "Building history: a point every 30 seconds",
+    bannerNoNut: "⚠ No answer from the NUT server ({0}). Check that the UPS service is running.", bannerOB: "⚡ Mains power is out: the UPS is running the load on battery.",
+    bannerCal: "🔋 Battery test in progress: the UPS runs on battery for a few seconds, this is normal.",
+    sOk: "All good", sOkDesc: "Running on mains, output protected.", sOkChg: "Running on mains · batteries charging.",
+    sNoComm: "No communication", sNoCommDesc: "The NUT server does not answer or the UPS is not connected.", sLB: "Battery low", sLBDesc: "Connected computers are about to shut down.",
+    sFSD: "Forced shutdown", sFSDDesc: "Connected computers are shutting down.", sOB: "On battery", sOBDesc: "Mains power is out: the load is running on batteries.",
+    sBypass: "Bypass", sBypassDesc: "The output is fed straight from mains, unprotected.", sOver: "Overload", sOverDesc: "The load exceeds the UPS rating.",
+    sRB: "Replace batteries", sRBDesc: "The UPS reports worn-out batteries.", sCal: "Battery test in progress", sCalDesc: "The UPS is testing its batteries: this is normal, the load stays powered.",
+    runningTest: "{0} running…", quick: "Quick test", minute: "1-minute test", elapsed: "{0} s elapsed · about {1} s plus a few seconds to check",
+    vOk: "Battery OK", vWarn: "Keep an eye on it", vKo: "Battery problem", vUnknown: "Result not confirmed", notRun: "Test not run", noAnswer: "No answer",
+    noAnswerDesc: "The dashboard did not get the result. Reload the page in a minute.",
+    resDetail: "Battery voltage: {0} V at rest → lowest {1} V during the test (low-battery threshold {2} V) · {3} s",
+    c_good: "The batteries handled the test well", c_low: "Voltage dropped close to the low-battery threshold", c_lb: "The battery went low during the test",
+    c_rb: "The UPS reports batteries that need replacing", c_nostart: "The UPS did not report that the test started",
+    c_method: "Method not allowed", c_notallowed: "Command not allowed", c_nouser: "No NUT user configured for tests", c_busy: "A test is already running",
+    c_nonut: "NUT server unreachable", c_onbattery: "The UPS is already on battery: test not started", c_refused: "The UPS refused the command", c_stopsent: "Stop request sent",
+    noTests: "No tests yet", minV: "min {0} V", rQuick: "Quick", rMinute: "1 minute",
+    r1h: "1 h", r6h: "6 h", r24h: "24 h", r3d: "3 days", r7d: "7 days", theme: "Light/dark theme"
+  },
+  it: {
+    status: "Stato", mains: "Rete", loadNode: "Carico", battery: "Batteria", autoShutdown: "Spegnimento automatico", ifPowerFails: "se manca la rete",
+    planNote: "I tempi partono quando l'UPS passa a batteria. Se la corrente torna prima, non si spegne niente.",
+    load: "Carico", temperature: "Temperatura", internal: "interna UPS", charts: "Grafici", voltages: "Tensioni", input: "Ingresso", output: "Uscita",
+    charge: "Carica", voltage: "Tensione", tempFreq: "Temperatura e frequenza", batteryTest: "Test batteria", loadStaysOn: "il carico resta sempre alimentato",
+    testIntro: "L'UPS lavora per qualche secondo solo con le batterie e il pannello controlla che la tensione regga. Alla fine vedi l'esito qui sotto.",
+    quickTest: "Test rapido · 10 s", minuteTest: "Test da 1 minuto", stop: "Interrompi", lastTests: "Ultimi test", events: "Eventi", device: "Dispositivo",
+    clients: "Computer collegati", clientsNote: "ricevono l'ordine di spegnimento", allData: "Tutti i dati dell'UPS", search: "Cerca…",
+    thName: "Dato", thValue: "Valore", thNut: "Nome NUT", footer: "Aggiornamento ogni 5 s · storico 7 giorni",
+    live: "in diretta", stale: "dati fermi da {0}", unreachable: "pannello non raggiungibile", waiting: "in attesa dei dati…",
+    subtitle: "server NUT {0} · UPS \"{1}\"", since: "da {0}", ready: "pronto", inT: "tra {0}", shuttingDown: "in spegnimento", afterOnBatt: "dopo {0} a batteria",
+    noPlan: "Imposta SHUTDOWN_PLAN per vedere chi si spegne e quando.",
+    chargeLbl: "carica", ofMax: "della potenza massima", wOf: "≈ {0} W su {1} W",
+    tIn: "Rete in ingresso", tOut: "Uscita", tFreq: "Frequenza", tPower: "Potenza stimata", tBatt: "Batteria", tRun: "Autonomia",
+    nominal: "nominale {0}", regulated: "stabilizzata dall'UPS", pctOf: "{0}% di {1} W", estByUps: "stimata dall'UPS", notReported: "l'UPS non la comunica", na: "n.d.",
+    battSupplying: "sta alimentando il carico", charging: "in carica", floatCharge: "in mantenimento (carica)", perCell: "per elemento · totale {0}",
+    model: "Modello", type: "Tipo", firmware: "Firmware", driver: "Driver", beeper: "Cicalino", upsDelays: "Ritardi UPS", nomCurrent: "Corrente nominale",
+    onlineDC: "Online a doppia conversione", beeperOn: "attivo", beeperOff: "silenziato", delays: "spegnimento {0} s · riaccensione {1} s",
+    connected: "collegato", none: "nessuno", noClients: "Nessun computer collegato al server NUT", noResults: "Nessun risultato", noEvents: "Nessun evento ancora",
+    eventsN: "{0} registrati", monStarted: "Monitoraggio avviato · {0}", commLost: "Comunicazione persa con il server NUT", commBack: "Comunicazione ripristinata · {0}",
+    powerFail: "Mancanza rete: passaggio a batteria", powerBack: "Rete tornata: di nuovo alimentato da rete",
+    histBuilding: "Storico in costruzione: un punto ogni 30 secondi",
+    bannerNoNut: "⚠ Nessuna risposta dal server NUT ({0}). Controlla che il servizio UPS sia attivo.", bannerOB: "⚡ Corrente di rete assente: l'UPS sta alimentando il carico a batteria.",
+    bannerCal: "🔋 Test batteria in corso: per qualche secondo l'UPS lavora a batteria, è normale.",
+    sOk: "Tutto regolare", sOkDesc: "Alimentato dalla rete, uscita protetta.", sOkChg: "Alimentato dalla rete · batterie in carica.",
+    sNoComm: "Nessuna comunicazione", sNoCommDesc: "Il server NUT non risponde o l'UPS non è collegato.", sLB: "Batteria scarica", sLBDesc: "Spegnimento dei computer imminente.",
+    sFSD: "Spegnimento forzato", sFSDDesc: "I computer collegati si stanno spegnendo.", sOB: "A batteria", sOBDesc: "Manca la corrente di rete: il carico è alimentato dalle batterie.",
+    sBypass: "In bypass", sBypassDesc: "L'uscita è alimentata direttamente dalla rete, senza protezione.", sOver: "Sovraccarico", sOverDesc: "Il carico supera la potenza dell'UPS.",
+    sRB: "Batterie da sostituire", sRBDesc: "L'UPS segnala batterie esaurite.", sCal: "Test batteria in corso", sCalDesc: "L'UPS sta provando le batterie: è normale, il carico resta alimentato.",
+    runningTest: "{0} in corso…", quick: "Test rapido", minute: "Test da 1 minuto", elapsed: "{0} s trascorsi · circa {1} s più qualche secondo per la verifica",
+    vOk: "Batteria OK", vWarn: "Da tenere d'occhio", vKo: "Problema batterie", vUnknown: "Esito non confermato", notRun: "Test non eseguito", noAnswer: "Nessuna risposta",
+    noAnswerDesc: "Il pannello non ha ricevuto l'esito. Ricarica la pagina tra un minuto.",
+    resDetail: "Tensione batteria: {0} V a riposo → minima {1} V durante il test (soglia di scarica {2} V) · {3} s",
+    c_good: "Le batterie hanno retto bene il test", c_low: "La tensione è scesa vicino alla soglia di batteria scarica", c_lb: "Durante il test la batteria è risultata scarica",
+    c_rb: "L'UPS segnala batterie da sostituire", c_nostart: "L'UPS non ha segnalato l'avvio del test",
+    c_method: "Metodo non ammesso", c_notallowed: "Comando non ammesso", c_nouser: "Utente NUT per i test non configurato", c_busy: "C'è già un test in corso",
+    c_nonut: "Server NUT non raggiungibile", c_onbattery: "L'UPS è già a batteria: test non avviato", c_refused: "L'UPS ha rifiutato il comando", c_stopsent: "Richiesta di stop inviata",
+    noTests: "Nessun test ancora", minV: "min {0} V", rQuick: "Rapido", rMinute: "1 minuto",
+    r1h: "1 ora", r6h: "6 ore", r24h: "24 ore", r3d: "3 giorni", r7d: "7 giorni", theme: "Tema chiaro/scuro"
+  }
+};
+// NUT variable labels: [en, it, unit]
+var LABELS = {
+  "battery.charge": ["Battery charge", "Carica batteria", "%"], "battery.charge.low": ["Low-battery threshold", "Soglia batteria scarica", "%"],
+  "battery.voltage": ["Battery voltage", "Tensione batteria", "V"], "battery.voltage.high": ["Battery voltage (full)", "Tensione batteria carica", "V"],
+  "battery.voltage.low": ["Battery voltage (empty)", "Tensione batteria scarica", "V"], "battery.voltage.nominal": ["Nominal battery voltage", "Tensione nominale batteria", "V"],
+  "battery.runtime": ["Estimated runtime", "Autonomia stimata", "s"], "battery.packs": ["Battery packs", "Elementi batteria", ""],
+  "device.mfr": ["Manufacturer", "Produttore", ""], "device.model": ["Model", "Modello", ""], "device.type": ["Device type", "Tipo dispositivo", ""], "device.serial": ["Serial number", "Numero di serie", ""],
+  "driver.name": ["Driver", "Driver", ""], "driver.version": ["NUT version", "Versione NUT", ""], "driver.version.data": ["Protocol", "Protocollo", ""],
+  "driver.version.internal": ["Driver version", "Versione driver", ""], "driver.version.usb": ["USB library", "Libreria USB", ""],
+  "driver.parameter.pollfreq": ["Full poll frequency", "Frequenza lettura completa", "s"], "driver.parameter.pollinterval": ["Poll interval", "Intervallo lettura", "s"],
+  "driver.parameter.port": ["Port", "Porta", ""], "driver.parameter.synchronous": ["Synchronous mode", "Modalità sincrona", ""],
+  "input.current.nominal": ["Nominal input current", "Corrente nominale ingresso", "A"], "input.frequency": ["Mains frequency", "Frequenza rete", "Hz"],
+  "input.frequency.nominal": ["Nominal frequency", "Frequenza nominale", "Hz"], "input.voltage": ["Mains voltage (input)", "Tensione rete (ingresso)", "V"],
+  "input.voltage.fault": ["Input voltage at fault", "Tensione rete al guasto", "V"], "input.voltage.nominal": ["Nominal input voltage", "Tensione nominale ingresso", "V"],
+  "output.voltage": ["Output voltage", "Tensione uscita", "V"], "output.voltage.nominal": ["Nominal output voltage", "Tensione nominale uscita", "V"],
+  "output.frequency": ["Output frequency", "Frequenza uscita", "Hz"], "output.current": ["Output current", "Corrente uscita", "A"],
+  "ups.beeper.status": ["Beeper", "Cicalino", ""], "ups.delay.shutdown": ["UPS shutdown delay", "Ritardo spegnimento UPS", "s"],
+  "ups.delay.start": ["UPS restart delay", "Ritardo riaccensione UPS", "s"], "ups.firmware": ["Firmware", "Firmware", ""], "ups.load": ["Load", "Carico", "%"],
+  "ups.productid": ["USB product ID", "ID prodotto USB", ""], "ups.vendorid": ["USB vendor ID", "ID produttore USB", ""], "ups.status": ["Status", "Stato", ""],
+  "ups.temperature": ["Internal temperature", "Temperatura interna", "°C"], "ups.type": ["UPS type", "Tipo UPS", ""], "ups.realpower": ["Real power", "Potenza reale", "W"],
+  "ups.realpower.nominal": ["Nominal real power", "Potenza nominale", "W"], "ups.power.nominal": ["Nominal apparent power", "Potenza apparente nominale", "VA"],
+  "ups.test.result": ["Last test result", "Esito ultimo test", ""], "ups.mfr": ["Manufacturer", "Produttore", ""], "ups.model": ["Model", "Modello", ""]
+};
+var GROUPS = {battery: ["Battery", "Batteria"], input: ["Input (mains)", "Ingresso (rete)"], output: ["Output", "Uscita"], ups: ["UPS", "UPS"], device: ["Device", "Dispositivo"], driver: ["NUT driver", "Driver NUT"]};
+var ST = {
+  OL: ["On mains", "Da rete"], OB: ["On battery", "A batteria"], LB: ["Battery low", "Batteria scarica"], HB: ["Battery high", "Batteria alta"],
+  RB: ["Replace battery", "Batteria da sostituire"], CHRG: ["Charging", "In carica"], DISCHRG: ["Discharging", "In scarica"], BYPASS: ["Bypass", "Bypass"],
+  CAL: ["Battery test", "Test batteria"], OFF: ["Output off", "Uscita spenta"], OVER: ["Overload", "Sovraccarico"], TRIM: ["Trimming voltage", "Riduce tensione"],
+  BOOST: ["Boosting voltage", "Alza tensione"], FSD: ["Forced shutdown", "Spegnimento forzato"], COMMLOST: ["No communication", "Nessuna comunicazione"]
+};
+
+var CFG = {title: "", power_w: 0, shutdown_plan: "", client_names: "", lang: "", tests: false, host: "", ups: "ups"};
+var LANG = "en", POLL_MS = 5000;
+var PLAN = [], CLIENT_NAMES = {};
+
+function $(id) { return document.getElementById(id); }
+function t(k) { var s = (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k, a = arguments; return s.replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
+function L(arr) { return arr[LANG === "it" ? 1 : 0]; }
+function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
+function fmt(n, d) { return n == null || !isFinite(n) ? "—" : n.toLocaleString(LANG === "it" ? "it-IT" : "en-GB", {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0}); }
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function hhmm(x) { var d = new Date(x * 1000); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function dmy(x) { var d = new Date(x * 1000); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1); }
+function when(x) { var d = new Date(x * 1000); return dmy(x) + " " + hhmm(x) + ":" + pad(d.getSeconds()); }
+function ago(s) { s = Math.max(0, Math.round(s)); var d = LANG === "it" ? "g" : "d";
+  if (s < 60) return s + " s"; if (s < 3600) return Math.floor(s / 60) + " min"; if (s < 86400) return Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min"; return Math.floor(s / 86400) + " " + d + " " + Math.floor(s % 86400 / 3600) + " h"; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;"}[c]; }); }
+function flags(st) { return (st || "").split(/\s+/).filter(Boolean); }
+function has(st, f) { return flags(st).indexOf(f) >= 0; }
+
+// some UPSes report battery.voltage per cell (e.g. 2.26 V): convert to pack voltage
+function battVolt(v, vars) {
+  var x = num(v), nom = num(vars && vars["battery.voltage.nominal"]);
+  if (x == null) return null;
+  if (x < 3 && nom && nom > 20) return x * nom / 2;
+  return x;
+}
+function powerW(v) {
+  if (CFG.power_w > 0) return CFG.power_w;
+  var rp = num(v && v["ups.realpower.nominal"]); if (rp) return rp;
+  return null;
+}
+
+function parseCfg() {
+  PLAN = (CFG.shutdown_plan || "").split(",").map(function (x) { x = x.trim(); if (!x) return null;
+    var m = x.match(/^(.+?)(?:@([^=]+))?=(\d+)$/); return m ? {name: m[1], host: m[2] || "", after: +m[3]} : null; }).filter(Boolean);
+  CLIENT_NAMES = {};
+  (CFG.client_names || "").split(",").forEach(function (x) { var i = x.indexOf("="); if (i > 0) CLIENT_NAMES[x.slice(0, i).trim()] = x.slice(i + 1).trim(); });
+}
+function clientName(ip) {
+  if (CLIENT_NAMES[ip]) return CLIENT_NAMES[ip];
+  var v4 = ip.replace(/^::ffff:/, "");
+  if (CLIENT_NAMES[v4]) return CLIENT_NAMES[v4];
+  for (var i = 0; i < PLAN.length; i++) if (PLAN[i].host && PLAN[i].host === v4) return PLAN[i].name + " · " + v4;
+  if (ip === "::1" || ip === "127.0.0.1") return LANG === "it" ? "Server NUT (locale)" : "NUT server (local)";
+  return ip;
+}
+
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (el) { el.textContent = t(el.getAttribute("data-t")); });
+  $("q").placeholder = t("search");
+  $("themeBtn").title = t("theme");
+  $("langBtn").textContent = LANG === "it" ? "EN" : "IT";
+  $("testCard").classList.toggle("hide", !CFG.tests);
+  buildRanges();
+}
+
+// ---------- theme / language ----------
+var theme = localStorage.getItem("upsTheme") || "light";
+document.documentElement.setAttribute("data-theme", theme);
+$("themeBtn").onclick = function () {
+  theme = theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("upsTheme", theme); redrawAll(); renderGauges();
+};
+$("langBtn").onclick = function () {
+  LANG = LANG === "it" ? "en" : "it"; localStorage.setItem("upsLang", LANG);
+  applyStatic(); if (last) render(last); renderEvents(); loadTests(); redrawAll();
+};
+
+// ---------- gauges ----------
+function arc(cx, cy, r, a0, a1) {
+  var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+  return "M" + x0 + " " + y0 + " A" + r + " " + r + " 0 " + (a1 - a0 > Math.PI ? 1 : 0) + " 1 " + x1 + " " + y1;
+}
+function gauge(svg, val, min, max, color) {
+  var a0 = Math.PI, a1 = 2 * Math.PI, f = val == null ? 0 : Math.max(0, Math.min(1, (val - min) / (max - min))), id = svg.id + "G";
+  svg.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".55"/><stop offset="1" stop-color="' + color + '"/></linearGradient></defs>' +
+    '<path d="' + arc(100, 105, 80, a0, a1) + '" stroke="' + css("--line") + '" stroke-width="16" fill="none" stroke-linecap="round"/>' +
+    (f > 0.001 ? '<path d="' + arc(100, 105, 80, a0, a0 + Math.PI * f) + '" stroke="url(#' + id + ')" stroke-width="16" fill="none" stroke-linecap="round"/>' : "");
+}
+var last = null;
+function renderGauges() {
+  if (!last) return;
+  var v = last.vars || {}, ch = num(v["battery.charge"]), ld = num(v["ups.load"]), tp = num(v["ups.temperature"]), pw = powerW(v);
+  gauge($("gCharge"), ch, 0, 100, ch == null ? css("--mut") : ch > 50 ? css("--ok") : ch > 20 ? css("--warn") : css("--bad"));
+  gauge($("gLoad"), ld, 0, 100, ld == null ? css("--mut") : ld < 60 ? css("--vio") : ld < 85 ? css("--warn") : css("--bad"));
+  gauge($("gTemp"), tp, 0, 60, tp == null ? css("--mut") : tp < 35 ? css("--cyan") : tp < 45 ? css("--warn") : css("--bad"));
+  $("vCharge").textContent = ch == null ? "—" : fmt(ch) + "%";
+  $("vLoad").textContent = ld == null ? "—" : fmt(ld) + "%";
+  $("vTemp").textContent = tp == null ? "—" : fmt(tp, 1) + "°";
+  $("lLoad").textContent = ld != null && pw ? t("wOf", fmt(ld * pw / 100), fmt(pw)) : t("ofMax");
+  var bv = battVolt(v["battery.voltage"], v);
+  $("lCharge").textContent = bv == null ? t("chargeLbl") : t("chargeLbl") + " · " + fmt(bv, 0) + " V";
+}
+
+// ---------- data ----------
+var rows = [], events = [], range = 6 * 3600;
+function parseHistory(txt) {
+  var out = [];
+  txt.split("\n").forEach(function (l) {
+    if (!l) return; var p = l.split(","); if (p.length < 9) return;
+    out.push({t: +p[0], vin: num(p[1]), vout: num(p[2]), load: num(p[3]), chg: num(p[4]), temp: num(p[5]), freq: num(p[6]), vbat: num(p[7]), st: p[8]});
+  });
+  return out;
+}
+function parseEvents(txt) { return txt.split("\n").filter(Boolean).map(function (l) { var p = l.split(","); return {t: +p[0], from: p[1] || "", to: p[2] || ""}; }); }
+function rowFromNow(d) {
+  var v = d.vars || {};
+  return {t: d.ts, vin: num(v["input.voltage"]), vout: num(v["output.voltage"]), load: num(v["ups.load"]), chg: num(v["battery.charge"]),
+          temp: num(v["ups.temperature"]), freq: num(v["input.frequency"]), vbat: num(v["battery.voltage"]), st: v["ups.status"] || ""};
+}
+function get(url) { return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), {cache: "no-store"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
+
+function loadAll() {
+  return Promise.all([get("data/history.csv").catch(function () { return ""; }), get("data/events.csv").catch(function () { return ""; })]).then(function (r) {
+    rows = parseHistory(r[0]); events = parseEvents(r[1]); renderEvents(); redrawAll();
+  });
+}
+function poll() {
+  get("data/now.json").then(function (txt) {
+    var d = JSON.parse(txt); last = d;
+    if (d.ok) { var r = rowFromNow(d); if (!rows.length || r.t > rows[rows.length - 1].t) rows.push(r); }
+    render(d);
+    var st = d.ok ? (d.vars["ups.status"] || "") : "COMMLOST";
+    if (!events.length || events[events.length - 1].to !== st) {
+      get("data/events.csv").then(function (x) { events = parseEvents(x); renderEvents(); renderPlan(); }).catch(function () {});
+    }
+  }).catch(function () {
+    $("liveDot").className = "dot"; $("liveDot").style.background = css("--bad"); $("liveTxt").textContent = t("unreachable");
+  });
+}
+
+// ---------- rendering ----------
+function statusInfo(st) {
+  if (st === "COMMLOST" || !flags(st).length) return {title: t("sNoComm"), desc: t("sNoCommDesc"), c: "--bad", icon: "x"};
+  if (has(st, "CAL") && !has(st, "LB")) return {title: t("sCal"), desc: t("sCalDesc"), c: "--info", icon: "bat"};
+  if (has(st, "LB")) return {title: t("sLB"), desc: t("sLBDesc"), c: "--bad", icon: "bat"};
+  if (has(st, "FSD")) return {title: t("sFSD"), desc: t("sFSDDesc"), c: "--bad", icon: "x"};
+  if (has(st, "OB")) return {title: t("sOB"), desc: t("sOBDesc"), c: "--warn", icon: "bat"};
+  if (has(st, "BYPASS")) return {title: t("sBypass"), desc: t("sBypassDesc"), c: "--warn", icon: "plug"};
+  if (has(st, "OVER")) return {title: t("sOver"), desc: t("sOverDesc"), c: "--bad", icon: "x"};
+  if (has(st, "RB")) return {title: t("sRB"), desc: t("sRBDesc"), c: "--warn", icon: "bat"};
+  if (has(st, "OL")) return {title: t("sOk"), desc: has(st, "CHRG") ? t("sOkChg") : t("sOkDesc"), c: "--ok", icon: "ok"};
+  return {title: flags(st).map(function (x) { return ST[x] ? L(ST[x]) : x; }).join(" · "), desc: "", c: "--info", icon: "plug"};
+}
+var ICONS = {
+  ok: '<path d="M5 12.5 10 17 19 7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  bat: '<rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke-width="2"/><path d="M21 10v4" stroke-width="2.5" stroke-linecap="round"/><path d="M10 9 7.5 12.5h3L9 15.5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  plug: '<path d="M8 3v5M16 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" fill="none" stroke-width="2" stroke-linecap="round"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18" stroke-width="2.6" stroke-linecap="round"/>'
+};
+
+function render(d) {
+  var v = d.vars || {}, stale = (Date.now() / 1000 - d.ts) > 60;
+  $("liveDot").className = "dot" + (stale ? "" : " live");
+  $("liveDot").style.background = stale ? css("--warn") : css("--ok");
+  $("liveTxt").textContent = stale ? t("stale", ago(Date.now() / 1000 - d.ts)) : t("live") + " · " + hhmm(d.ts) + ":" + pad(new Date(d.ts * 1000).getSeconds());
+
+  var model = [v["device.mfr"] || v["ups.mfr"], v["device.model"] || v["ups.model"]].filter(Boolean).join(" ") || "UPS";
+  $("title").textContent = CFG.title || model;
+  $("subtitle").textContent = (CFG.title ? model + " · " : "") + t("subtitle", d.host, d.ups);
+  var st = d.ok ? v["ups.status"] : "COMMLOST", si = statusInfo(st), col = css(si.c);
+  document.title = (CFG.title || model) + " · " + si.title;
+  $("stTitle").textContent = si.title; $("stTitle").style.color = col;
+  $("stDesc").textContent = si.desc;
+  var big = $("stIcon"); big.style.background = col + "22"; big.style.borderColor = col + "66";
+  big.innerHTML = '<svg viewBox="0 0 24 24" stroke="' + col + '" fill="' + col + '">' + ICONS[si.icon] + "</svg>";
+
+  var ban = $("banner");
+  if (!d.ok) { ban.className = "banner bad"; ban.textContent = t("bannerNoNut", d.host); }
+  else if (has(st, "CAL")) { ban.className = "banner warn"; ban.textContent = t("bannerCal"); }
+  else if (has(st, "OB")) { ban.className = "banner warn"; ban.textContent = t("bannerOB"); }
+  else ban.className = "banner";
+
+  var onBat = has(st, "OB"), pw = powerW(v), ld = num(v["ups.load"]);
+  $("fIn").textContent = fmt(num(v["input.voltage"]), 1) + " V";
+  $("fOut").textContent = ld != null && pw ? "≈ " + fmt(ld * pw / 100) + " W" : (ld != null ? fmt(ld) + " %" : "—");
+  $("fUps").textContent = (v["ups.type"] ? v["ups.type"] + " · " : "") + fmt(num(v["output.voltage"]), 1) + " V";
+  $("aIn").className = "arrow" + (d.ok && !onBat ? " on" : "");
+  $("aOut").className = "arrow" + (d.ok ? " on" : "");
+  $("aBat").className = "arrow bat" + (onBat ? " on" : "");
+  $("fBat").textContent = fmt(battVolt(v["battery.voltage"], v), 0) + " V";
+  $("fBatTxt").textContent = onBat ? t("battSupplying") : (has(st, "CHRG") ? t("charging") : t("floatCharge"));
+
+  renderGauges(); renderTiles(v); renderDevice(v); renderClients(d.clients || []); renderVars(v); renderPlan();
+  if (rows.length) redrawAll();
+}
+
+function tile(k, val, unit, hint) { return '<div class="card tile"><div class="k">' + k + '</div><div class="v">' + val + (unit ? "<small>" + unit + "</small>" : "") + '</div><div class="h">' + (hint || "&nbsp;") + "</div></div>"; }
+function renderTiles(v) {
+  var vin = num(v["input.voltage"]), nom = num(v["input.voltage.nominal"]), fr = num(v["input.frequency"]);
+  var bv = battVolt(v["battery.voltage"], v), bn = num(v["battery.voltage.nominal"]), ld = num(v["ups.load"]), rt = num(v["battery.runtime"]), pw = powerW(v);
+  var dev = nom && vin != null ? " · " + (vin >= nom ? "+" : "") + fmt((vin - nom) / nom * 100, 1) + "%" : "";
+  $("tiles").innerHTML =
+    tile(t("tIn"), fmt(vin, 1), "V", nom ? t("nominal", fmt(nom) + " V") + dev : "") +
+    tile(t("tOut"), fmt(num(v["output.voltage"]), 1), "V", t("regulated")) +
+    tile(t("tFreq"), fmt(fr, 1), "Hz", v["input.frequency.nominal"] ? t("nominal", v["input.frequency.nominal"] + " Hz") : "") +
+    (pw ? tile(t("tPower"), "≈ " + fmt(ld == null ? null : ld * pw / 100), "W", t("pctOf", fmt(ld), fmt(pw))) : tile(t("load"), fmt(ld), "%", "")) +
+    tile(t("tBatt"), fmt(bv, 0), "V", bn ? t("nominal", fmt(bn) + " V") : "") +
+    tile(t("tRun"), rt != null ? ago(rt) : t("na"), "", rt != null ? t("estByUps") : t("notReported"));
+}
+function renderDevice(v) {
+  var bs = v["ups.beeper.status"];
+  var items = [[t("model"), [v["device.mfr"] || v["ups.mfr"], v["device.model"] || v["ups.model"]].filter(Boolean).join(" ")],
+    [t("type"), v["ups.type"] === "online" ? t("onlineDC") : v["ups.type"]], [t("firmware"), v["ups.firmware"]],
+    [t("driver"), v["driver.name"] ? v["driver.name"] + " " + (v["driver.version"] || "") + (v["driver.version.data"] ? " · " + v["driver.version.data"] : "") : null],
+    [t("beeper"), bs === "enabled" ? t("beeperOn") : bs === "disabled" ? t("beeperOff") : bs],
+    [t("upsDelays"), v["ups.delay.shutdown"] || v["ups.delay.start"] ? t("delays", v["ups.delay.shutdown"] || "—", v["ups.delay.start"] || "—") : null],
+    [t("nomCurrent"), v["input.current.nominal"] ? v["input.current.nominal"] + " A" : null]];
+  $("device").innerHTML = items.filter(function (x) { return x[1]; }).map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("");
+}
+function renderClients(c) {
+  $("clients").innerHTML = c.length ? c.map(function (ip) { return '<div class="row"><span class="tag ok">' + t("connected") + "</span>" + esc(clientName(ip)) + '<span class="t">' + esc(ip) + "</span></div>"; }).join("")
+    : '<div class="row"><span class="tag warn">' + t("none") + "</span>" + t("noClients") + "</div>";
+}
+function renderVars(v) {
+  var q = ($("q").value || "").toLowerCase(), keys = Object.keys(v).sort(), html = "", grp = "";
+  keys.forEach(function (k) {
+    var lab = LABELS[k] ? L(LABELS[k]) : k, unit = LABELS[k] ? LABELS[k][2] : "", val = v[k];
+    if (k === "battery.voltage") { var bv = battVolt(val, v); if (bv !== num(val)) val = val + " (" + t("perCell", fmt(bv, 1)) + ")"; }
+    if (k === "ups.status") val = val + " — " + flags(val).map(function (x) { return ST[x] ? L(ST[x]) : x; }).join(", ");
+    if (q && (lab + " " + k + " " + val).toLowerCase().indexOf(q) < 0) return;
+    var g = k.split(".")[0];
+    if (g !== grp) { grp = g; html += '<tr class="grp"><td colspan="3">' + (GROUPS[g] ? L(GROUPS[g]) : g) + "</td></tr>"; }
+    html += "<tr><td>" + esc(lab) + "</td><td><b>" + esc(val) + "</b>" + (unit ? " " + unit : "") + "</td><td><code>" + esc(k) + "</code></td></tr>";
+  });
+  $("vars").innerHTML = html || '<tr><td colspan="3" class="muted">' + t("noResults") + "</td></tr>";
+}
+$("q").oninput = function () { if (last) renderVars(last.vars || {}); };
+
+function renderEvents() {
+  var list = events.slice().reverse().slice(0, 200);
+  $("evCount").textContent = events.length ? t("eventsN", events.length) : "";
+  $("events").innerHTML = list.map(function (e) {
+    var si = statusInfo(e.to), cls = si.c === "--ok" ? "ok" : si.c === "--warn" ? "warn" : si.c === "--bad" ? "bad" : "info", txt;
+    if (!e.from) txt = t("monStarted", si.title);
+    else if (e.to === "COMMLOST") txt = t("commLost");
+    else if (e.from === "COMMLOST") txt = t("commBack", si.title);
+    else if (has(e.to, "OB") && !has(e.from, "OB") && !has(e.to, "CAL")) txt = t("powerFail");
+    else if (has(e.to, "OL") && has(e.from, "OB") && !has(e.from, "CAL")) txt = t("powerBack");
+    else txt = si.title;
+    return '<div class="row"><span class="tag ' + cls + '">' + esc(e.to.replace("COMMLOST", "OFFLINE")) + "</span>" + esc(txt) + '<span class="t">' + when(e.t) + "</span></div>";
+  }).join("") || '<div class="row muted">' + t("noEvents") + "</div>";
+}
+
+function obSince() {
+  if (!last || !last.ok || !has(last.vars["ups.status"], "OB") || has(last.vars["ups.status"], "CAL")) return null;
+  for (var i = events.length - 1; i >= 0; i--) if (has(events[i].to, "OB") && !has(events[i].from, "OB")) return events[i].t;
+  return last.ts;
+}
+function renderPlan() {
+  if (!PLAN.length) { $("plan").innerHTML = '<div class="row muted">' + t("noPlan") + "</div>"; $("planBarWrap").style.display = "none"; }
+  else {
+    var since = obSince(), el = Date.now() / 1000 - (since || 0), maxAfter = Math.max.apply(null, PLAN.map(function (s) { return s.after; }));
+    $("plan").innerHTML = PLAN.map(function (s) {
+      var left = since ? s.after - el : null, tag;
+      if (!since) tag = '<span class="tag ok">' + t("ready") + "</span>";
+      else if (left > 0) tag = '<span class="tag warn">' + t("inT", ago(left)) + "</span>";
+      else tag = '<span class="tag bad">' + t("shuttingDown") + "</span>";
+      return '<div class="row">' + tag + "<b>" + esc(s.name) + '</b> <span class="muted">' + esc(s.host) + '</span><span class="t">' + t("afterOnBatt", ago(s.after)) + "</span></div>";
+    }).join("");
+    $("planBarWrap").style.display = since ? "block" : "none";
+    if (since) $("planBar").style.width = Math.min(100, el / maxAfter * 100) + "%";
+  }
+  if (last) {
+    var cur = last.ok ? last.vars["ups.status"] : "COMMLOST", t0 = null;
+    for (var i = events.length - 1; i >= 0; i--) { if (events[i].to === cur) t0 = events[i].t; else break; }
+    $("since").textContent = t0 ? t("since", ago(Date.now() / 1000 - t0)) : "";
+  }
+}
+
+// ---------- battery test ----------
+var VERD = {ok: ["✓", "vOk", "--ok"], warn: ["!", "vWarn", "--warn"], ko: ["✕", "vKo", "--bad"], unknown: ["?", "vUnknown", "--info"]};
+var testing = false, tStart = 0, tTimer = null;
+function showRes(icon, col, title, text) {
+  var el = $("tResult"); el.className = "tres show"; el.style.borderColor = col || "";
+  el.innerHTML = '<div class="ic" style="background:' + (col || css("--info")) + "22;color:" + (col || css("--info")) + '">' + icon + '</div><div><h4' + (col ? ' style="color:' + col + '"' : "") + ">" + title + "</h4><p>" + text + "</p></div>";
+}
+function runTest(kind) {
+  if (testing) return;
+  testing = true; tStart = Date.now();
+  $("tQuick").disabled = $("tMinute").disabled = true; $("tStop").style.display = "";
+  var tot = kind === "quick" ? 10 : 60;
+  function tick() { showRes('<div class="spin"></div>', null, t("runningTest", t(kind)), t("elapsed", Math.round((Date.now() - tStart) / 1000), tot)); }
+  tick(); tTimer = setInterval(tick, 1000);
+  fetch("cgi-bin/test.cgi?" + kind, {method: "POST", cache: "no-store"}).then(function (r) { return r.json(); }).then(function (d) {
+    endTest();
+    if (!d.ok) { showRes("✕", css("--bad"), t("notRun"), esc(t("c_" + d.code)) + (d.detail ? " (" + esc(d.detail) + ")" : "")); return; }
+    var v = VERD[d.verdict] || VERD.unknown;
+    showRes(v[0], css(v[2]), t(v[1]), esc(t("c_" + d.code)) + ".<br>" + t("resDetail", fmt(d.v0, 0), fmt(d.vmin, 0), fmt(d.vlow, 0), d.duration));
+    loadTests();
+  }).catch(function () { endTest(); showRes("?", css("--warn"), t("noAnswer"), t("noAnswerDesc")); });
+}
+function endTest() { testing = false; clearInterval(tTimer); $("tQuick").disabled = $("tMinute").disabled = false; $("tStop").style.display = "none"; }
+$("tQuick").onclick = function () { runTest("quick"); };
+$("tMinute").onclick = function () { runTest("minute"); };
+$("tStop").onclick = function () { fetch("cgi-bin/test.cgi?stop", {method: "POST", cache: "no-store"}).catch(function () {}); };
+function loadTests() {
+  if (!CFG.tests) return;
+  get("data/tests.csv").then(function (txt) {
+    var l = txt.split("\n").filter(Boolean).reverse().slice(0, 30);
+    $("tHist").innerHTML = l.map(function (x) { var p = x.split(","), v = VERD[p[2]] || VERD.unknown, cls = p[2] === "ok" ? "ok" : p[2] === "warn" ? "warn" : p[2] === "ko" ? "bad" : "info";
+      return '<div class="row"><span class="tag ' + cls + '">' + t(v[1]) + "</span>" + (p[1] === "quick" ? t("rQuick") : t("rMinute")) + ' <span class="muted">· ' + t("minV", fmt(num(p[4]), 0)) + '</span><span class="t">' + when(+p[0]) + "</span></div>"; }).join("") || '<div class="row muted">' + t("noTests") + "</div>";
+  }).catch(function () { $("tHist").innerHTML = '<div class="row muted">' + t("noTests") + "</div>"; });
+}
+
+// ---------- charts (drawn by the browser) ----------
+var CHARTS = {
+  cVolt: {series: [{k: "vin", c: "--info", n: "input", u: "V", d: 1}, {k: "vout", c: "--ok", n: "output", u: "V", d: 1}], pad: 2},
+  cLoad: {series: [{k: "load", c: "--vio", n: "load", u: "%", d: 0, extra: function (r) { var pw = powerW(last && last.vars); return pw ? "≈ " + fmt(r.load * pw / 100) + " W" : ""; }}], min: 0, minMax: 10},
+  cBatt: {series: [{k: "chg", c: "--ok", n: "charge", u: "%", d: 0}], min: 0, max: 100, right: {k: "vbatT", c: "--warn", n: "voltage", u: "V", d: 0}},
+  cTemp: {series: [{k: "temp", c: "--pink", n: "temperature", u: "°C", d: 1}], pad: 2, right: {k: "freq", c: "--cyan", n: "tFreq", u: "Hz", d: 1, pad: 0.3}}
+};
+function buildRanges() {
+  var opts = [[3600, "r1h"], [6 * 3600, "r6h"], [24 * 3600, "r24h"], [3 * 86400, "r3d"], [7 * 86400, "r7d"]];
+  $("ranges").innerHTML = opts.map(function (o) { return '<button class="btn' + (o[0] === range ? " on" : "") + '" data-r="' + o[0] + '">' + t(o[1]) + "</button>"; }).join("");
+  Array.prototype.forEach.call($("ranges").children, function (b) { b.onclick = function () { range = +b.getAttribute("data-r"); buildRanges(); redrawAll(); }; });
+}
+function visibleRows() {
+  var t0 = Date.now() / 1000 - range, v = last ? last.vars : null;
+  return rows.filter(function (r) { return r.t >= t0; }).map(function (r) { r.vbatT = battVolt(r.vbat, v); return r; });
+}
+function bucket(data, w) {
+  var n = Math.max(30, Math.floor(w / 2.5));
+  if (data.length <= n) return data;
+  var out = [], size = data.length / n, keys = ["vin", "vout", "load", "chg", "temp", "freq", "vbatT"];
+  for (var i = 0; i < n; i++) {
+    var a = Math.floor(i * size), b = Math.floor((i + 1) * size), slice = data.slice(a, Math.max(b, a + 1)), o = {t: 0};
+    slice.forEach(function (r) { o.t += r.t; });
+    o.t /= slice.length; o.st = slice.map(function (r) { return r.st; }).join(" ");
+    keys.forEach(function (k) { var s = 0, c = 0; slice.forEach(function (r) { if (r[k] != null) { s += r[k]; c++; } }); o[k] = c ? s / c : null; });
+    out.push(o);
+  }
+  return out;
+}
+function extent(data, k, cfg) {
+  var mn = Infinity, mx = -Infinity;
+  data.forEach(function (r) { if (r[k] != null) { mn = Math.min(mn, r[k]); mx = Math.max(mx, r[k]); } });
+  if (mn === Infinity) { mn = 0; mx = 1; }
+  if (cfg.min != null) mn = cfg.min; if (cfg.max != null) mx = cfg.max;
+  if (cfg.minMax != null) mx = Math.max(mx, cfg.minMax);
+  var p = cfg.pad != null ? cfg.pad : 0;
+  if (cfg.min == null) mn -= p; if (cfg.max == null) mx += p;
+  if (mx - mn < 1e-6) { mn -= 1; mx += 1; }
+  return [mn, mx];
+}
+function drawChart(id, hoverX) {
+  var cv = $(id), cfg = CHARTS[id], box = cv.parentNode, dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  var Lm = 46, R = cfg.right ? 46 : 12, T = 10, B = 24, w = W - Lm - R, h = H - T - B;
+  var now = Date.now() / 1000, t0 = now - range, data = bucket(visibleRows(), w), gap = Math.max(120, range / 300 * 4);
+  var lineC = css("--line"), mut = css("--mut");
+  g.font = "11px -apple-system,Segoe UI,Roboto,sans-serif"; g.fillStyle = mut; g.strokeStyle = lineC; g.lineWidth = 1;
+  var ex = extent(data, cfg.series[0].k, cfg), y = function (v, e) { return T + h - (v - e[0]) / (e[1] - e[0]) * h; }, x = function (tt) { return Lm + (tt - t0) / range * w; };
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (var i = 0; i <= 4; i++) {
+    var vv = ex[0] + (ex[1] - ex[0]) * i / 4, yy = T + h - h * i / 4;
+    g.globalAlpha = .6; g.beginPath(); g.moveTo(Lm, yy); g.lineTo(Lm + w, yy); g.stroke(); g.globalAlpha = 1;
+    g.fillText(fmt(vv, ex[1] - ex[0] < 8 ? 1 : 0), Lm - 6, yy);
+  }
+  var exR = null;
+  if (cfg.right) {
+    exR = extent(data, cfg.right.k, {pad: cfg.right.pad != null ? cfg.right.pad : 2});
+    g.textAlign = "left"; g.fillStyle = css(cfg.right.c);
+    for (i = 0; i <= 4; i++) { vv = exR[0] + (exR[1] - exR[0]) * i / 4; g.fillText(fmt(vv, exR[1] - exR[0] < 8 ? 1 : 0), Lm + w + 6, T + h - h * i / 4); }
+    g.fillStyle = mut;
+  }
+  g.textAlign = "center"; g.textBaseline = "top";
+  var steps = W < 500 ? 3 : 6;
+  for (i = 0; i <= steps; i++) { var tt = t0 + range * i / steps; g.fillText(range > 86400 ? dmy(tt) + " " + hhmm(tt) : hhmm(tt), Math.min(Math.max(x(tt), Lm + 18), Lm + w - 18), T + h + 6); }
+  // on-battery periods
+  g.fillStyle = css("--warn"); g.globalAlpha = .12;
+  data.forEach(function (r, k) { if (has(r.st, "OB")) { var nx = k + 1 < data.length ? x(data[k + 1].t) : x(now); g.fillRect(x(r.t), T, Math.max(2, nx - x(r.t)), h); } });
+  g.globalAlpha = 1;
+  if (!data.length) { g.fillStyle = mut; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t("histBuilding"), Lm + w / 2, T + h / 2); return; }
+  function line(s, e, fill) {
+    var col = css(s.c), segs = [], cur = null, prevT = null;
+    // split into continuous segments (a gap = missing data, e.g. dashboard restarted)
+    data.forEach(function (r) {
+      if (r[s.k] == null) { cur = null; return; }
+      if (!cur || (prevT != null && r.t - prevT > gap)) { cur = []; segs.push(cur); }
+      cur.push([x(r.t), y(r[s.k], e)]); prevT = r.t;
+    });
+    if (fill) {
+      var gr = g.createLinearGradient(0, T, 0, T + h); gr.addColorStop(0, col + "55"); gr.addColorStop(1, col + "00");
+      g.fillStyle = gr;
+      segs.forEach(function (sg) {
+        g.beginPath(); g.moveTo(sg[0][0], T + h);
+        sg.forEach(function (p) { g.lineTo(p[0], p[1]); });
+        g.lineTo(sg[sg.length - 1][0], T + h); g.closePath(); g.fill();
+      });
+    }
+    g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = "round";
+    segs.forEach(function (sg) {
+      g.beginPath(); g.moveTo(sg[0][0], sg[0][1]);
+      if (sg.length === 1) g.lineTo(sg[0][0] + 1, sg[0][1]);
+      sg.forEach(function (p) { g.lineTo(p[0], p[1]); });
+      g.stroke();
+    });
+  }
+  cfg.series.forEach(function (s, k) { line(s, ex, k === 0); });
+  if (cfg.right) line(cfg.right, exR, false);
+  var tip = box.querySelector(".tip");
+  if (hoverX == null || hoverX < Lm || hoverX > Lm + w) { tip.style.display = "none"; return; }
+  var ht = t0 + (hoverX - Lm) / w * range, best = null, bd = Infinity;
+  data.forEach(function (r) { var dd = Math.abs(r.t - ht); if (dd < bd) { bd = dd; best = r; } });
+  if (!best || bd > gap) { tip.style.display = "none"; return; }
+  var bx = x(best.t);
+  g.strokeStyle = mut; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(bx, T); g.lineTo(bx, T + h); g.stroke(); g.setLineDash([]);
+  var all = cfg.series.map(function (s) { return [s, ex]; }); if (cfg.right) all.push([cfg.right, exR]);
+  var html = "<b>" + when(best.t) + "</b>";
+  all.forEach(function (p) { var s = p[0], ex2; if (best[s.k] == null) return;
+    g.fillStyle = css(s.c); g.beginPath(); g.arc(bx, y(best[s.k], p[1]), 4, 0, 7); g.fill();
+    ex2 = s.extra ? s.extra(best) : "";
+    html += '<span style="color:' + css(s.c) + '">●</span> ' + t(s.n) + ": " + fmt(best[s.k], s.d) + " " + s.u + (ex2 ? " · " + ex2 : "") + "<br>"; });
+  tip.innerHTML = html; tip.style.display = "block";
+  tip.style.left = Math.min(Math.max(bx, 80), W - 80) + "px"; tip.style.top = (T + 30) + "px";
+}
+function redrawAll() { Object.keys(CHARTS).forEach(function (id) { drawChart(id); }); }
+Object.keys(CHARTS).forEach(function (id) {
+  var cv = $(id);
+  function mv(ev) { var r = cv.getBoundingClientRect(), p = ev.touches ? ev.touches[0] : ev; drawChart(id, p.clientX - r.left); }
+  cv.addEventListener("mousemove", mv); cv.addEventListener("touchmove", mv, {passive: true});
+  cv.addEventListener("mouseleave", function () { drawChart(id); });
+});
+var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(redrawAll, 120); });
+
+// ---------- start ----------
+get("data/config.json").then(function (x) { try { var c = JSON.parse(x); for (var k in c) CFG[k] = c[k]; } catch (e) {} }).catch(function () {}).then(function () {
+  var saved = localStorage.getItem("upsLang");
+  LANG = saved || (CFG.lang === "it" || CFG.lang === "en" ? CFG.lang : ((navigator.language || "en").toLowerCase().indexOf("it") === 0 ? "it" : "en"));
+  parseCfg(); applyStatic();
+  $("subtitle").textContent = t("waiting"); $("liveTxt").textContent = "…";
+  loadTests();
+  return loadAll();
+}).then(function () {
+  poll();
+  setInterval(poll, POLL_MS);
+  setInterval(renderPlan, 1000);
+  setInterval(loadAll, 10 * 60 * 1000);
+});
+</script>
+</body>
+</html>

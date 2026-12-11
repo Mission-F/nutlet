@@ -1,0 +1,64 @@
+# ⚡ Nutlet
+
+**Un pannello web minuscolo e curato per il tuo UPS, basato su [NUT (Network UPS Tools)](https://networkupstools.org/).**
+Usa circa **1 MB di RAM**: la pagina e i grafici li disegna il tuo browser, non il server.
+
+*[Read in English](README.md)*
+
+![Nutlet](docs/overview.jpg)
+
+## Perché
+
+La maggior parte dei pannelli per NUT richiede Node.js, Python, PHP o un database: oltre 100 MB di RAM per mostrare pochi numeri.
+Nutlet usa solo **busybox**:
+
+- `nc` e `awk` leggono il server NUT ogni 10 secondi;
+- scrivono pochi piccoli file statici: lo stato attuale in JSON, storico ed eventi in CSV;
+- `busybox httpd` li serve;
+- il browser disegna tutto il resto: indicatori, grafici, tema chiaro o scuro.
+
+Su TrueNAS SCALE il container usa circa **1,2 MiB di RAM** e lo 0% di CPU.
+
+## Cosa mostra
+
+- **Lo stato in parole semplici**: da rete, a batteria, test in corso, batteria scarica, bypass, sovraccarico, batterie da sostituire.
+- **Il flusso di energia**: rete → UPS → carico, e la batteria.
+- **Gli indicatori**: carica, carico in watt stimati, temperatura.
+- **I grafici** di tensioni, carico, batteria, temperatura e frequenza, da 1 ora a 7 giorni, con i periodi a batteria evidenziati.
+- **Il piano di spegnimento**: chi si spegne e dopo quanto, con il conto alla rovescia durante un blackout.
+- **Gli eventi**, i computer collegati e tutti i dati dell'UPS, con la ricerca.
+- **Il test batteria** con un clic (opzionale) ed esito chiaro: *Batteria OK*, *Da tenere d'occhio* o *Problema batterie*.
+- **Le metriche Prometheus**.
+
+## Installazione rapida
+
+Ti serve un server NUT raggiungibile in rete (TrueNAS, Synology, OpenMediaVault, Proxmox, Raspberry Pi…).
+Usa il [`compose.yaml`](compose.yaml): cambia `NUT_HOST` e lancia `docker compose up -d`.
+Poi apri `http://<host>:8098`.
+
+**Su TrueNAS SCALE:**
+1. In *Sistema → Servizi → UPS* attiva *Monitoraggio remoto*.
+2. In *App → Scopri applicazioni → ⋮ → Installa tramite YAML* incolla il compose.
+3. Imposta `NUT_HOST` con l'IP di TrueNAS e scegli una porta libera.
+
+## Test batteria (opzionale)
+
+Di base Nutlet è **in sola lettura**. Per attivare il pulsante crea un utente NUT che può fare **solo** i test.
+Va in `upsd.users`, oppure su TrueNAS in *Servizi → UPS → Utenti extra*:
+
+```ini
+[nutlet]
+    password = una-password-lunga-e-casuale
+    instcmds = test.battery.start.quick
+    instcmds = test.battery.start
+    instcmds = test.battery.stop
+```
+
+Poi imposta `NUT_CMD_USER=nutlet` e `NUT_CMD_PASS=…` nel container.
+Il test a scarica profonda e comandi come `load.off` non sono mai disponibili.
+
+Tutte le opzioni sono descritte nel [README in inglese](README.md#configuration).
+
+## Licenza
+
+[MIT](LICENSE)

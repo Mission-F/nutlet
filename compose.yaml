@@ -1,0 +1,29 @@
+# Nutlet - example docker compose file.
+# Change NUT_HOST (and the rest) to match your setup, then: docker compose up -d
+services:
+  nutlet:
+    image: ghcr.io/mission-f/nutlet:latest
+    container_name: nutlet
+    ports:
+      - "8098:8098"
+    environment:
+      NUT_HOST: "192.168.1.10"          # IP of the machine running the NUT server (upsd)
+      UPS_NAME: "ups"                   # UPS name on that server (upsc -l)
+      TITLE: "Rack UPS"                 # optional page title
+      UPS_POWER_W: "1500"               # optional, UPS rated power in W, to show watts
+      SHUTDOWN_PLAN: "NAS@192.168.1.10=180"   # optional: Name@host=seconds,... (display only)
+      # CLIENT_NAMES: "192.168.1.20=Backup NAS"  # optional names for NUT clients
+      # UI_LANG: "en"                   # optional: en | it (default: browser language)
+      # Battery-test button (optional): a NUT user allowed ONLY test.battery.* commands
+      # NUT_CMD_USER: "nutlet"
+      # NUT_CMD_PASS: "change-me"
+    volumes:
+      - nutlet-data:/app/www/data       # 7-day history, events, test results
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 16m
+    restart: unless-stopped
+
+volumes:
+  nutlet-data:
