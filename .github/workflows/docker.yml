@@ -31,7 +31,8 @@ jobs:
         run: |
           set -eux
           docker build -t nutlet:test .
-          docker run -d --name t -p 8098:8098 --read-only --tmpfs /app/www/data:uid=65534,gid=65534 -e NUT_HOST=127.0.0.1 nutlet:test
+          docker run -d --name smoke -p 8098:8098 --read-only --tmpfs /app/www/data:uid=65534,gid=65534 -e NUT_HOST=127.0.0.1 nutlet:test
+          trap "docker logs smoke || true" EXIT
           sleep 3
           code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
           J='Content-Type: application/json'
@@ -48,8 +49,8 @@ jobs:
           curl -s -u 'ci:secret 123' -X POST -H "$J" -d '{"enabled":false}' http://127.0.0.1:8098/cgi-bin/auth.cgi | grep -q '"code":"off"'
           sleep 2
           test "$(code http://127.0.0.1:8098/)" = 200
-          docker logs t
-          docker rm -f t
+          docker logs smoke
+          docker rm -f smoke
 
       - uses: docker/login-action@v3
         with:
