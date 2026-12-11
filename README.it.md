@@ -7,6 +7,8 @@ Usa circa **1 MB di RAM**: la pagina e i grafici li disegna il tuo browser, non 
 
 ![Nutlet](docs/overview.jpg)
 
+![Blackout](docs/outage.jpg)
+
 ## L'idea: leggero *e* completo
 
 Nutlet nasce da due obiettivi che di solito si escludono a vicenda:
@@ -37,7 +39,10 @@ Su TrueNAS SCALE il container usa circa **1,2 MiB di RAM** e lo 0% di CPU.
 ## Cosa mostra
 
 - **Lo stato in parole semplici**: da rete, a batteria, test in corso, batteria scarica, bypass, sovraccarico, batterie da sostituire.
-- **Il flusso di energia**: rete → UPS → carico, e la batteria.
+- **Il flusso di energia dal vivo**, come nelle app del fotovoltaico:
+  - rete → UPS → carico, con la batteria sotto l'UPS e i pallini che scorrono dove passa la corrente;
+  - se manca la rete, la linea diventa rossa e la batteria alimenta il carico;
+  - mostra anche la carica, il test batteria e il bypass.
 - **Gli indicatori**: carica, carico in watt stimati, temperatura.
 - **I grafici** di tensioni, carico, batteria, temperatura e frequenza, da 1 ora a 7 giorni, con i periodi a batteria evidenziati.
 - **Il piano di spegnimento**: chi si spegne e dopo quanto, con il conto alla rovescia durante un blackout.

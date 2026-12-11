@@ -39,7 +39,7 @@ The result is a ~4 MB image (busybox included). On TrueNAS SCALE the container u
 | What you see | Details |
 |---|---|
 | **Status at a glance** | On mains, on battery, battery test, low battery, bypass, overload, replace battery, lost contact. All in plain words, with a big icon and a colored banner. |
-| **Power flow** | Mains → UPS → load, plus battery, with animated arrows. |
+| **Live power flow** | A solar-app-style diagram: mains → UPS → load, with the battery under the UPS. Moving dots show where the energy flows. If mains fails, the line turns red and the battery feeds the load. Also shown: charging, battery test and bypass. |
 | **Gauges** | Battery charge, load (with estimated watts), internal temperature. |
 | **Tiles** | Input and output voltage with deviation from nominal, frequency, power, battery voltage, runtime. |
 | **Charts** | Voltages, load, battery (charge + voltage), temperature + frequency. Ranges: 1 h / 6 h / 24 h / 3 / 7 days, hover tooltips, on-battery periods highlighted. |
@@ -49,6 +49,10 @@ The result is a ~4 MB image (busybox included). On TrueNAS SCALE the container u
 | **All UPS data** | Every NUT variable, grouped and translated, searchable. |
 | **Battery test** *(optional)* | One-click quick test (~10 s) or 1-minute test, with a clear **Battery OK / Keep an eye on it / Problem** verdict and a history. |
 | **Extras** | English / Italian (automatic), light / dark theme, mobile friendly, Prometheus metrics at `/data/metrics.txt`. |
+
+![Power outage](docs/outage.jpg)
+
+*During an outage: mains crossed out, battery → UPS → load, shutdown countdown running.*
 
 ![Charts](docs/charts.jpg)
 

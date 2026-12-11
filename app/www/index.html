@@ -52,17 +52,22 @@ h1{font-size:20px;margin:0;letter-spacing:.2px}
 .card h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
 .mt{margin-top:16px}
 .status{display:flex;gap:18px;align-items:center}
-.status .big{width:84px;height:84px;border-radius:22px;display:grid;place-items:center;flex:none;border:1px solid var(--line)}
-.status .big svg{width:44px;height:44px}
-.status h3{margin:0;font-size:26px}
+.status .big{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;flex:none;border:1px solid var(--line)}
+.status .big svg{width:34px;height:34px}
+.status h3{margin:0;font-size:24px}
 .status p{margin:4px 0 0;color:var(--mut)}
-.flow{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
-.node{padding:8px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:13px;font-weight:600}
-.node small{display:block;color:var(--mut);font-weight:500}
-.arrow{flex:1;min-width:24px;height:4px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
-.arrow.on::after{content:"";position:absolute;inset:0;width:40%;border-radius:4px;background:var(--ok);animation:flow 1.4s linear infinite}
-.arrow.bat.on::after{background:var(--warn)}
-@keyframes flow{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+/* power flow diagram */
+.pf{margin-top:6px}
+.pf svg{width:100%;height:auto;display:block;overflow:visible}
+.pf text{font-family:inherit;fill:var(--txt)}
+.pf .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;fill:var(--mut);text-transform:uppercase}
+.pf .val{font-size:20px;font-weight:700}
+.pf .sub{font-size:12.5px;fill:var(--mut)}
+.pf .node{transition:stroke .4s}
+.pf .track{fill:none;stroke:var(--line);stroke-width:7;stroke-linecap:round}
+.pf .glow{fill:none;stroke-width:7;stroke-linecap:round;opacity:.35}
+.pf .dead{fill:none;stroke-width:4;stroke-dasharray:3 9;stroke-linecap:round;opacity:.8}
+@media (max-width:560px){.pf .lbl{font-size:17px}.pf .val{font-size:27px}.pf .sub{font-size:17px}}
 .gauge{display:flex;flex-direction:column;align-items:center}
 .gauge svg{width:100%;max-width:210px;height:auto}
 .gauge .val{font-size:30px;font-weight:700;margin-top:-58px}
@@ -82,7 +87,7 @@ h1{font-size:20px;margin:0;letter-spacing:.2px}
 .list{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow:auto}
 .row{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
 .row .t{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap}
-@media (max-width:560px){.row{flex-wrap:wrap}.row .t{margin-left:0;width:100%}.flow{flex-wrap:nowrap}.node{padding:6px 8px;font-size:12px}.arrow{min-width:12px}.status .big{width:64px;height:64px}.status h3{font-size:22px}}
+@media (max-width:560px){.row{flex-wrap:wrap}.row .t{margin-left:0;width:100%}.status .big{width:56px;height:56px}.status h3{font-size:22px}}
 .tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--line);color:var(--txt);white-space:nowrap}
 .tag.ok{background:rgba(52,211,153,.18);color:var(--ok)}
 .tag.warn{background:rgba(251,191,36,.18);color:var(--warn)}
@@ -136,24 +141,15 @@ footer a{color:var(--mut)}
         <div class="big" id="stIcon"></div>
         <div><h3 id="stTitle">—</h3><p id="stDesc">—</p></div>
       </div>
-      <div class="flow">
-        <div class="node"><span data-t="mains"></span> <small id="fIn">— V</small></div>
-        <div class="arrow" id="aIn"></div>
-        <div class="node">UPS <small id="fUps">—</small></div>
-        <div class="arrow" id="aOut"></div>
-        <div class="node"><span data-t="loadNode"></span> <small id="fOut">— W</small></div>
-      </div>
-      <div class="flow" style="margin-top:10px">
-        <div class="node"><span data-t="battery"></span> <small id="fBat">— V</small></div>
-        <div class="arrow bat" id="aBat"></div>
-        <div class="node muted" id="fBatTxt" style="font-weight:500">…</div>
-      </div>
+      <div class="pf"><svg id="pf" viewBox="0 0 640 345" role="img" aria-label="power flow"></svg></div>
     </div>
     <div class="card" id="planCard">
       <h2><span data-t="autoShutdown"></span> <span class="r muted" data-t="ifPowerFails"></span></h2>
       <div id="plan" class="list" style="max-height:none"></div>
       <div class="bar" id="planBarWrap" style="display:none"><i id="planBar"></i></div>
       <p class="muted" style="font-size:12px;margin:10px 0 0" data-t="planNote"></p>
+      <h2 class="mt" style="margin-top:22px"><span data-t="clients"></span> <span class="r muted" data-t="clientsNote"></span></h2>
+      <div class="list" id="clients" style="max-height:none"></div>
     </div>
   </section>
 
@@ -199,8 +195,6 @@ footer a{color:var(--mut)}
     <div class="card">
       <h2 data-t="device"></h2>
       <dl class="kv" id="device"></dl>
-      <h2 class="mt"><span data-t="clients"></span> <span class="r muted" data-t="clientsNote"></span></h2>
-      <div class="list" id="clients" style="max-height:none"></div>
     </div>
   </section>
 
@@ -231,7 +225,7 @@ var I18N = {
     chargeLbl: "charge", ofMax: "of maximum power", wOf: "≈ {0} W of {1} W",
     tIn: "Mains input", tOut: "Output", tFreq: "Frequency", tPower: "Estimated power", tBatt: "Battery", tRun: "Runtime",
     nominal: "nominal {0}", regulated: "regulated by the UPS", pctOf: "{0}% of {1} W", estByUps: "estimated by the UPS", notReported: "not reported by this UPS", na: "n/a",
-    battSupplying: "powering the load", charging: "charging", floatCharge: "float charge", perCell: "per cell · total {0}",
+    battSupplying: "powering the load", absent: "no power", testing: "test in progress", charging: "charging", floatCharge: "float charge", perCell: "per cell · total {0}",
     model: "Model", type: "Type", firmware: "Firmware", driver: "Driver", beeper: "Beeper", upsDelays: "UPS delays", nomCurrent: "Nominal current",
     onlineDC: "Online double conversion", beeperOn: "enabled", beeperOff: "muted", delays: "shutdown {0} s · restart {1} s",
     connected: "connected", none: "none", noClients: "No computer connected to the NUT server", noResults: "No results", noEvents: "No events yet",
@@ -271,7 +265,7 @@ var I18N = {
     chargeLbl: "carica", ofMax: "della potenza massima", wOf: "≈ {0} W su {1} W",
     tIn: "Rete in ingresso", tOut: "Uscita", tFreq: "Frequenza", tPower: "Potenza stimata", tBatt: "Batteria", tRun: "Autonomia",
     nominal: "nominale {0}", regulated: "stabilizzata dall'UPS", pctOf: "{0}% di {1} W", estByUps: "stimata dall'UPS", notReported: "l'UPS non la comunica", na: "n.d.",
-    battSupplying: "sta alimentando il carico", charging: "in carica", floatCharge: "in mantenimento (carica)", perCell: "per elemento · totale {0}",
+    battSupplying: "sta alimentando il carico", absent: "assente", testing: "test in corso", charging: "in carica", floatCharge: "in mantenimento (carica)", perCell: "per elemento · totale {0}",
     model: "Modello", type: "Tipo", firmware: "Firmware", driver: "Driver", beeper: "Cicalino", upsDelays: "Ritardi UPS", nomCurrent: "Corrente nominale",
     onlineDC: "Online a doppia conversione", beeperOn: "attivo", beeperOff: "silenziato", delays: "spegnimento {0} s · riaccensione {1} s",
     connected: "collegato", none: "nessuno", noClients: "Nessun computer collegato al server NUT", noResults: "Nessun risultato", noEvents: "Nessun evento ancora",
@@ -504,15 +498,7 @@ function render(d) {
   else if (has(st, "OB")) { ban.className = "banner warn"; ban.textContent = t("bannerOB"); }
   else ban.className = "banner";
 
-  var onBat = has(st, "OB"), pw = powerW(v), ld = num(v["ups.load"]);
-  $("fIn").textContent = fmt(num(v["input.voltage"]), 1) + " V";
-  $("fOut").textContent = ld != null && pw ? "≈ " + fmt(ld * pw / 100) + " W" : (ld != null ? fmt(ld) + " %" : "—");
-  $("fUps").textContent = (v["ups.type"] ? v["ups.type"] + " · " : "") + fmt(num(v["output.voltage"]), 1) + " V";
-  $("aIn").className = "arrow" + (d.ok && !onBat ? " on" : "");
-  $("aOut").className = "arrow" + (d.ok ? " on" : "");
-  $("aBat").className = "arrow bat" + (onBat ? " on" : "");
-  $("fBat").textContent = fmt(battVolt(v["battery.voltage"], v), 0) + " V";
-  $("fBatTxt").textContent = onBat ? t("battSupplying") : (has(st, "CHRG") ? t("charging") : t("floatCharge"));
+  renderFlow(d.ok, st, v);
 
   renderGauges(); renderTiles(v); renderDevice(v); renderClients(d.clients || []); renderVars(v); renderPlan();
   if (rows.length) redrawAll();
@@ -599,6 +585,106 @@ function renderPlan() {
     for (var i = events.length - 1; i >= 0; i--) { if (events[i].to === cur) t0 = events[i].t; else break; }
     $("since").textContent = t0 ? t("since", ago(Date.now() / 1000 - t0)) : "";
   }
+}
+
+
+// ---------- power flow diagram (solar-app style) ----------
+// Nodes: mains (left) -> UPS (centre) -> load (right), battery under the UPS.
+// Dots run along the lines in the direction the energy is moving.
+var PF = {grid: [80, 130], ups: [320, 130], load: [560, 130], bat: [320, 285], R: 46, RU: 56};
+var PATHS = {
+  grid: "M128 130 H262", load: "M378 130 H512", bat: "M320 188 V237",
+  bypass: "M104 90 C 170 -5, 470 -5, 536 90"
+};
+var ICON = {
+  grid: '<path d="M12 2 7.5 22M12 2l4.5 20M5 7h14M6.5 12h11M8 17h8M8 7l4 5 4-5M6.5 12l5.5 5 5.5-5" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>',
+  ups: '<rect x="4" y="2.5" width="16" height="19" rx="3" fill="none" stroke-width="1.7"/><path d="M13 6.5 9.5 12.5h4L11 17.5" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>',
+  load: '<rect x="3.5" y="3" width="17" height="7.5" rx="1.8" fill="none" stroke-width="1.6"/><rect x="3.5" y="13.5" width="17" height="7.5" rx="1.8" fill="none" stroke-width="1.6"/><path d="M7 6.75h.01M7 17.25h.01M11 6.75h6M11 17.25h6" stroke-width="2" stroke-linecap="round"/>'
+};
+function pfIcon(name, c, col, size) {
+  var s = (size || 34) / 24;
+  return '<g transform="translate(' + (c[0] - 12 * s) + "," + (c[1] - 12 * s) + ") scale(" + s + ')" style="stroke:' + col + ";fill:" + col + '">' + ICON[name] + "</g>";
+}
+function pfBattery(c, col, chg) {
+  var w = 44, h = 22, x = c[0] - w / 2 - 2, y = c[1] - h / 2, f = Math.max(0, Math.min(1, (chg == null ? 0 : chg) / 100));
+  var fc = chg == null ? "var(--mut)" : chg > 50 ? "var(--ok)" : chg > 20 ? "var(--warn)" : "var(--bad)";
+  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4" style="fill:none;stroke:' + col + ';stroke-width:2.2"/>' +
+    '<rect x="' + (x + w + 1) + '" y="' + (y + 6) + '" width="4" height="10" rx="1.5" style="fill:' + col + '"/>' +
+    '<rect id="pfBatFill" x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + ((w - 6) * f) + '" height="' + (h - 6) + '" rx="2" style="fill:' + fc + '"/>';
+}
+function pfDots(id, col, dur, reverse, n) {
+  var out = "";
+  n = n || 4;
+  for (var i = 0; i < n; i++) {
+    out += '<circle r="5" style="fill:' + col + '"><animateMotion dur="' + dur + 's" repeatCount="indefinite" begin="-' + (dur * i / n).toFixed(2) + 's"' +
+      (reverse ? ' keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : "") + '><mpath href="#' + id + '"/></animateMotion></circle>';
+  }
+  return out;
+}
+var pfKey = "";
+function renderFlow(ok, st, v) {
+  var ob = has(st, "OB"), cal = has(st, "CAL"), byp = has(st, "BYPASS"), chrg = has(st, "CHRG"), off = has(st, "OFF");
+  var vin = num(v["input.voltage"]), ld = num(v["ups.load"]), chg = num(v["battery.charge"]), pw = powerW(v);
+  var gridOn = ok && !ob && !(vin != null && vin < 50);
+  var batMode = !ok ? "idle" : (ob || cal) ? "out" : chrg ? "in" : "idle";
+  var loadOn = ok && !off;
+  var dur = Math.max(0.7, 2.6 - (ld || 0) * 0.035).toFixed(1);
+  var C = {ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)", info: "var(--info)", mut: "var(--mut)", line: "var(--line)"};
+  var cGrid = !ok ? C.mut : gridOn ? C.ok : C.bad;
+  var cLoad = !loadOn ? C.mut : ob ? C.warn : C.ok;
+  var cBat = batMode === "out" ? (cal && !ob ? C.info : C.warn) : batMode === "in" ? C.info : (ok ? C.ok : C.mut);
+  var cUps = !ok ? C.mut : byp ? C.warn : ob ? C.warn : C.ok;
+  var key = [ok, gridOn, batMode, loadOn, byp, ob, cal, dur].join("|");
+  if (key !== pfKey) {
+    pfKey = key;
+    var P = PF, h = "";
+    h += '<defs><path id="pfGrid" d="' + PATHS.grid + '"/><path id="pfLoad" d="' + PATHS.load + '"/><path id="pfBat" d="' + PATHS.bat + '"/><path id="pfByp" d="' + PATHS.bypass + '"/></defs>';
+    // tracks
+    h += '<path class="track" d="' + PATHS.grid + '"/><path class="track" d="' + PATHS.load + '"/><path class="track" d="' + PATHS.bat + '"/>';
+    if (byp) h += '<path class="track" d="' + PATHS.bypass + '"/>';
+    // active lines + moving dots
+    if (ok && gridOn && !byp) h += '<path class="glow" style="stroke:' + C.ok + '" d="' + PATHS.grid + '"/>' + pfDots("pfGrid", C.ok, dur);
+    if (ok && !gridOn) h += '<path class="dead" style="stroke:' + C.bad + '" d="' + PATHS.grid + '"/>' +
+      '<g transform="translate(195,130)"><circle r="13" style="fill:var(--card);stroke:' + C.bad + ';stroke-width:2"/><path d="M-5-5 5 5M5-5-5 5" style="stroke:' + C.bad + ';stroke-width:2.4;stroke-linecap:round"/></g>';
+    if (loadOn && !byp) h += '<path class="glow" style="stroke:' + cLoad + '" d="' + PATHS.load + '"/>' + pfDots("pfLoad", cLoad, dur);
+    if (byp) h += '<path class="glow" style="stroke:' + C.warn + '" d="' + PATHS.bypass + '"/>' + pfDots("pfByp", C.warn, dur, false, 6);
+    if (batMode === "out") h += '<path class="glow" style="stroke:' + cBat + '" d="' + PATHS.bat + '"/>' + pfDots("pfBat", cBat, Math.max(0.6, dur * 0.6).toFixed(1), true, 3);
+    if (batMode === "in") h += '<path class="glow" style="stroke:' + cBat + '" d="' + PATHS.bat + '"/>' + pfDots("pfBat", cBat, 2.4, false, 3);
+    // UPS halo while on battery / test
+    if (ok && (ob || cal)) h += '<circle cx="' + P.ups[0] + '" cy="' + P.ups[1] + '" r="' + P.RU + '" style="fill:none;stroke:' + cUps + ';stroke-width:2;opacity:.5"><animate attributeName="r" values="' + P.RU + ";" + (P.RU + 14) + '" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="1.6s" repeatCount="indefinite"/></circle>';
+    // nodes
+    function node(c, r, col) { return '<circle class="node" cx="' + c[0] + '" cy="' + c[1] + '" r="' + r + '" style="fill:var(--card);stroke:' + col + ';stroke-width:3"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (r - 7) + '" style="fill:' + col + ';opacity:.10"/>'; }
+    h += node(P.grid, P.R, cGrid) + pfIcon("grid", P.grid, cGrid);
+    h += node(P.ups, P.RU, cUps) + pfIcon("ups", P.ups, cUps, 40);
+    h += node(P.load, P.R, cLoad) + pfIcon("load", P.load, cLoad);
+    h += node(P.bat, P.R, cBat) + pfBattery(P.bat, cBat, chg);
+    // labels (filled by pfText)
+    h += '<text class="lbl" x="80" y="68" text-anchor="middle" id="pfGridL"></text>';
+    h += '<text class="val" x="80" y="203" text-anchor="middle" id="pfGridV"></text><text class="sub" x="80" y="222" text-anchor="middle" id="pfGridS"></text>';
+    h += '<text class="lbl" x="320" y="58" text-anchor="middle" id="pfUpsL"></text>';
+    h += '<text class="lbl" x="560" y="68" text-anchor="middle" id="pfLoadL"></text>';
+    h += '<text class="val" x="560" y="203" text-anchor="middle" id="pfLoadV"></text><text class="sub" x="560" y="222" text-anchor="middle" id="pfLoadS"></text>';
+    h += '<text class="lbl" x="384" y="268" id="pfBatL"></text><text class="val" x="384" y="293" id="pfBatV"></text><text class="sub" x="384" y="312" id="pfBatS"></text>';
+    h += '<text class="sub" x="256" y="293" text-anchor="end" id="pfBatT" style="font-weight:600"></text>';
+    $("pf").innerHTML = h;
+  }
+  // texts and battery level (updated every poll without restarting animations)
+  var bv = battVolt(v["battery.voltage"], v), fr = num(v["input.frequency"]);
+  $("pfGridL").textContent = t("mains");
+  $("pfGridV").textContent = !ok ? "—" : gridOn ? fmt(vin, 1) + " V" : t("absent");
+  $("pfGridV").style.fill = ok && !gridOn ? "var(--bad)" : "";
+  $("pfGridS").textContent = ok && gridOn && fr != null ? fmt(fr, 1) + " Hz" : "";
+  $("pfUpsL").textContent = "UPS" + (v["ups.type"] ? " · " + v["ups.type"] : "");
+  $("pfLoadL").textContent = t("loadNode");
+  $("pfLoadV").textContent = ld == null ? "—" : pw ? "≈ " + fmt(ld * pw / 100) + " W" : fmt(ld) + " %";
+  $("pfLoadS").textContent = (ld != null && pw ? fmt(ld) + "% · " : "") + (v["output.voltage"] ? fmt(num(v["output.voltage"]), 1) + " V" : "");
+  $("pfBatL").textContent = t("battery");
+  $("pfBatV").textContent = (chg != null ? fmt(chg) + "%" : "") + (bv != null ? (chg != null ? " · " : "") + fmt(bv, 0) + " V" : "");
+  $("pfBatS").textContent = !ok ? "" : batMode === "out" ? (cal && !ob ? t("testing") : t("battSupplying")) : batMode === "in" ? t("charging") : t("floatCharge");
+  $("pfBatS").style.fill = batMode === "out" ? (cal && !ob ? "var(--info)" : "var(--warn)") : "";
+  $("pfBatT").textContent = "";
+  var fill = $("pfBatFill"); if (fill) { var f = Math.max(0, Math.min(1, (chg || 0) / 100)); fill.setAttribute("width", (38 * f).toFixed(1));
+    fill.style.fill = chg == null ? "var(--mut)" : chg > 50 ? "var(--ok)" : chg > 20 ? "var(--warn)" : "var(--bad)"; }
 }
 
 // ---------- battery test ----------
