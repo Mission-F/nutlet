@@ -12,8 +12,8 @@ BEGIN {
   tests = (ENVIRON["NUT_CMD_USER"] != "" && ENVIRON["NUT_CMD_PASS"] != "") ? "true" : "false"
   host = ENVIRON["NUT_HOST"]; if (host == "") host = "127.0.0.1"
   ups = ENVIRON["UPS_NAME"]; if (ups == "") ups = "ups"
-  printf "{\"title\":%s,\"power_w\":%s,\"shutdown_plan\":%s,\"client_names\":%s,\"lang\":%s,\"tests\":%s,\"host\":%s,\"ups\":%s}\n",
-    q(e["TITLE"]), w, q(e["SHUTDOWN_PLAN"]), q(e["CLIENT_NAMES"]), q(ENVIRON["UI_LANG"]), tests, q(host), q(ups)
+  printf "{\"title\":%s,\"power_w\":%s,\"shutdown_plan\":%s,\"client_names\":%s,\"lang\":%s,\"tests\":%s,\"host\":%s,\"ups\":%s,\"battery_charge\":%s}\n",
+    q(e["TITLE"]), w, q(e["SHUTDOWN_PLAN"]), q(e["CLIENT_NAMES"]), q(ENVIRON["UI_LANG"]), tests, q(host), q(ups), q(ENVIRON["BATTERY_CHARGE"])
 }' > "$D/config.json"
 
 httpd -p "${PORT:-8098}" -h /app/www -c /app/httpd.conf

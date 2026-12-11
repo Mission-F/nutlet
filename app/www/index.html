@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UPS</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2334d399' d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 :root{
   --bg:#0b0f17;--bg2:#111827;--card:#151c2b;--card2:#1b2436;--line:#263149;--txt:#e6ebf5;--mut:#8a96ad;
@@ -21,9 +22,8 @@ body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
   radial-gradient(900px 500px at 110% 0%,rgba(96,165,250,.10),transparent 60%),var(--bg);min-height:100vh}
 .wrap{max-width:1280px;margin:0 auto;padding:22px 18px 40px}
 header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
-  background:linear-gradient(135deg,rgba(52,211,153,.25),rgba(96,165,250,.25));border:1px solid var(--line)}
-.logo svg{width:26px;height:26px}
+.logo{width:46px;height:46px;display:grid;place-items:center}
+.logo img{width:46px;height:46px;display:block}
 h1{font-size:20px;margin:0;letter-spacing:.2px}
 .sub{color:var(--mut);font-size:13px}
 .spacer{flex:1}
@@ -121,7 +121,7 @@ footer a{color:var(--mut)}
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><svg viewBox="0 0 24 24"><path fill="#34d399" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+    <div class="logo"><img src="icon.svg" alt="Nutlet" width="34" height="34"></div>
     <div>
       <h1 id="title">UPS</h1>
       <div class="sub" id="subtitle">…</div>
@@ -222,7 +222,7 @@ var I18N = {
     live: "live", stale: "data stale for {0}", unreachable: "dashboard unreachable", waiting: "waiting for data…",
     subtitle: "NUT server {0} · UPS \"{1}\"", since: "for {0}", ready: "ready", inT: "in {0}", shuttingDown: "shutting down", afterOnBatt: "after {0} on battery",
     noPlan: "Set SHUTDOWN_PLAN to show who shuts down and when.",
-    chargeLbl: "charge", ofMax: "of maximum power", wOf: "≈ {0} W of {1} W",
+    chargeLbl: "charge", chargeEst: "estimated from voltage", driverGuess: "driver guess, not reliable: the dashboard uses the voltage estimate", ofMax: "of maximum power", wOf: "≈ {0} W of {1} W",
     tIn: "Mains input", tOut: "Output", tFreq: "Frequency", tPower: "Estimated power", tBatt: "Battery", tRun: "Runtime",
     nominal: "nominal {0}", regulated: "regulated by the UPS", pctOf: "{0}% of {1} W", estByUps: "estimated by the UPS", notReported: "not reported by this UPS", na: "n/a",
     battSupplying: "powering the load", absent: "no power", testing: "test in progress", charging: "charging", floatCharge: "float charge", perCell: "per cell · total {0}",
@@ -262,7 +262,7 @@ var I18N = {
     live: "in diretta", stale: "dati fermi da {0}", unreachable: "pannello non raggiungibile", waiting: "in attesa dei dati…",
     subtitle: "server NUT {0} · UPS \"{1}\"", since: "da {0}", ready: "pronto", inT: "tra {0}", shuttingDown: "in spegnimento", afterOnBatt: "dopo {0} a batteria",
     noPlan: "Imposta SHUTDOWN_PLAN per vedere chi si spegne e quando.",
-    chargeLbl: "carica", ofMax: "della potenza massima", wOf: "≈ {0} W su {1} W",
+    chargeLbl: "carica", chargeEst: "stimata dalla tensione", driverGuess: "stima del driver, non affidabile: il pannello usa la stima dalla tensione", ofMax: "della potenza massima", wOf: "≈ {0} W su {1} W",
     tIn: "Rete in ingresso", tOut: "Uscita", tFreq: "Frequenza", tPower: "Potenza stimata", tBatt: "Batteria", tRun: "Autonomia",
     nominal: "nominale {0}", regulated: "stabilizzata dall'UPS", pctOf: "{0}% di {1} W", estByUps: "stimata dall'UPS", notReported: "l'UPS non la comunica", na: "n.d.",
     battSupplying: "sta alimentando il carico", absent: "assente", testing: "test in corso", charging: "in carica", floatCharge: "in mantenimento (carica)", perCell: "per elemento · totale {0}",
@@ -355,6 +355,23 @@ function powerW(v) {
   return null;
 }
 
+// Battery charge. Some drivers (nutdrv_qx, blazer_*: Megatec/Q1 UPSes) have no real
+// charge reading: their battery.charge is a guess that jumps around (0% or 35% on a
+// full battery after a NUT restart). For those, Nutlet estimates the charge from the
+// battery voltage between battery.voltage.low and battery.voltage.high instead.
+// BATTERY_CHARGE=auto (default) | nut | voltage
+function chargeMode(v) {
+  var m = String(CFG.battery_charge || "auto").toLowerCase();
+  if (m === "nut" || m === "voltage") return m;
+  return /^(nutdrv_qx|blazer_)/.test((v && v["driver.name"]) || "") ? "voltage" : "nut";
+}
+function charge(nutChg, vbatRaw, v) {
+  if (chargeMode(v) === "nut") return {pct: nutChg, est: false};
+  var bv = battVolt(vbatRaw, v), lo = num(v && v["battery.voltage.low"]), hi = num(v && v["battery.voltage.high"]);
+  if (bv == null || !lo || !hi || hi <= lo) return {pct: nutChg, est: false};
+  return {pct: Math.round(Math.max(0, Math.min(100, (bv - lo) / (hi - lo) * 100))), est: true};
+}
+
 function parseCfg() {
   PLAN = (CFG.shutdown_plan || "").split(",").map(function (x) { x = x.trim(); if (!x) return null;
     var m = x.match(/^(.+?)(?:@([^=]+))?=(\d+)$/); return m ? {name: m[1], host: m[2] || "", after: +m[3]} : null; }).filter(Boolean);
@@ -407,7 +424,7 @@ function gauge(svg, val, min, max, color) {
 var last = null;
 function renderGauges() {
   if (!last) return;
-  var v = last.vars || {}, ch = num(v["battery.charge"]), ld = num(v["ups.load"]), tp = num(v["ups.temperature"]), pw = powerW(v);
+  var v = last.vars || {}, cq = charge(num(v["battery.charge"]), v["battery.voltage"], v), ch = cq.pct, ld = num(v["ups.load"]), tp = num(v["ups.temperature"]), pw = powerW(v);
   gauge($("gCharge"), ch, 0, 100, ch == null ? css("--mut") : ch > 50 ? css("--ok") : ch > 20 ? css("--warn") : css("--bad"));
   gauge($("gLoad"), ld, 0, 100, ld == null ? css("--mut") : ld < 60 ? css("--vio") : ld < 85 ? css("--warn") : css("--bad"));
   gauge($("gTemp"), tp, 0, 60, tp == null ? css("--mut") : tp < 35 ? css("--cyan") : tp < 45 ? css("--warn") : css("--bad"));
@@ -416,7 +433,7 @@ function renderGauges() {
   $("vTemp").textContent = tp == null ? "—" : fmt(tp, 1) + "°";
   $("lLoad").textContent = ld != null && pw ? t("wOf", fmt(ld * pw / 100), fmt(pw)) : t("ofMax");
   var bv = battVolt(v["battery.voltage"], v);
-  $("lCharge").textContent = bv == null ? t("chargeLbl") : t("chargeLbl") + " · " + fmt(bv, 0) + " V";
+  $("lCharge").textContent = (cq.est ? t("chargeEst") : t("chargeLbl")) + (bv == null ? "" : " · " + fmt(bv, 0) + " V");
 }
 
 // ---------- data ----------
@@ -536,6 +553,7 @@ function renderVars(v) {
   keys.forEach(function (k) {
     var lab = LABELS[k] ? L(LABELS[k]) : k, unit = LABELS[k] ? LABELS[k][2] : "", val = v[k];
     if (k === "battery.voltage") { var bv = battVolt(val, v); if (bv !== num(val)) val = val + " (" + t("perCell", fmt(bv, 1)) + ")"; }
+    if (k === "battery.charge" && charge(num(val), v["battery.voltage"], v).est) val = val + " (" + t("driverGuess") + ")";
     if (k === "ups.status") val = val + " — " + flags(val).map(function (x) { return ST[x] ? L(ST[x]) : x; }).join(", ");
     if (q && (lab + " " + k + " " + val).toLowerCase().indexOf(q) < 0) return;
     var g = k.split(".")[0];
@@ -624,7 +642,7 @@ function pfDots(id, col, dur, reverse, n) {
 var pfKey = "";
 function renderFlow(ok, st, v) {
   var ob = has(st, "OB"), cal = has(st, "CAL"), byp = has(st, "BYPASS"), chrg = has(st, "CHRG"), off = has(st, "OFF");
-  var vin = num(v["input.voltage"]), ld = num(v["ups.load"]), chg = num(v["battery.charge"]), pw = powerW(v);
+  var vin = num(v["input.voltage"]), ld = num(v["ups.load"]), chg = charge(num(v["battery.charge"]), v["battery.voltage"], v).pct, pw = powerW(v);
   var gridOn = ok && !ob && !(vin != null && vin < 50);
   var batMode = !ok ? "idle" : (ob || cal) ? "out" : chrg ? "in" : "idle";
   var loadOn = ok && !off;
@@ -726,7 +744,7 @@ function loadTests() {
 var CHARTS = {
   cVolt: {series: [{k: "vin", c: "--info", n: "input", u: "V", d: 1}, {k: "vout", c: "--ok", n: "output", u: "V", d: 1}], pad: 2},
   cLoad: {series: [{k: "load", c: "--vio", n: "load", u: "%", d: 0, extra: function (r) { var pw = powerW(last && last.vars); return pw ? "≈ " + fmt(r.load * pw / 100) + " W" : ""; }}], min: 0, minMax: 10},
-  cBatt: {series: [{k: "chg", c: "--ok", n: "charge", u: "%", d: 0}], min: 0, max: 100, right: {k: "vbatT", c: "--warn", n: "voltage", u: "V", d: 0}},
+  cBatt: {series: [{k: "chgT", c: "--ok", n: "charge", u: "%", d: 0}], min: 0, max: 100, right: {k: "vbatT", c: "--warn", n: "voltage", u: "V", d: 0}},
   cTemp: {series: [{k: "temp", c: "--pink", n: "temperature", u: "°C", d: 1}], pad: 2, right: {k: "freq", c: "--cyan", n: "tFreq", u: "Hz", d: 1, pad: 0.3}}
 };
 function buildRanges() {
@@ -736,12 +754,12 @@ function buildRanges() {
 }
 function visibleRows() {
   var t0 = Date.now() / 1000 - range, v = last ? last.vars : null;
-  return rows.filter(function (r) { return r.t >= t0; }).map(function (r) { r.vbatT = battVolt(r.vbat, v); return r; });
+  return rows.filter(function (r) { return r.t >= t0; }).map(function (r) { r.vbatT = battVolt(r.vbat, v); r.chgT = charge(r.chg, r.vbat, v).pct; return r; });
 }
 function bucket(data, w) {
   var n = Math.max(30, Math.floor(w / 2.5));
   if (data.length <= n) return data;
-  var out = [], size = data.length / n, keys = ["vin", "vout", "load", "chg", "temp", "freq", "vbatT"];
+  var out = [], size = data.length / n, keys = ["vin", "vout", "load", "chgT", "temp", "freq", "vbatT"];
   for (var i = 0; i < n; i++) {
     var a = Math.floor(i * size), b = Math.floor((i + 1) * size), slice = data.slice(a, Math.max(b, a + 1)), o = {t: 0};
     slice.forEach(function (r) { o.t += r.t; });
