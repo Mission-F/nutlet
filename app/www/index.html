@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -141,14 +141,40 @@ footer a{color:var(--mut)}
 .muted{color:var(--mut)}
 .hide{display:none!important}
 .gear{display:inline-grid;place-items:center;padding:8px 10px}
-.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px)}
-.sheet{width:100%;max-width:420px}
-.sw{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;margin-top:4px}
-.sw input{width:18px;height:18px;accent-color:var(--ok)}
-.fld{display:block;font-size:12.5px;color:var(--mut);margin:0 0 10px}
-.fld input{display:block;width:100%;margin-top:4px;padding:11px 14px;border-radius:12px;border:0;background:var(--bg2);color:var(--txt);font:inherit;font-size:14px}
-.setmsg{min-height:18px;font-size:13px;margin:4px 0 12px}
-.row-end{display:flex;justify-content:flex-end;gap:10px}
+/* timeline (events, tests) */
+.tl{display:flex;flex-direction:column;max-height:330px;overflow:auto;padding-right:4px}
+.ti{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.ti::before{content:"";position:absolute;left:14px;top:34px;bottom:4px;width:2px;border-radius:2px;background:var(--line)}
+.ti:last-child{padding-bottom:2px}.ti:last-child::before{display:none}
+.ti .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 17%,transparent)}
+.ti .ic svg{width:15px;height:15px;stroke:var(--c);fill:var(--c)}
+.ti .b{flex:1;min-width:0;padding-top:1px}
+.ti .m{font-size:14px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.ti .m .t{margin-left:auto;color:var(--mut);font-size:12px;font-weight:500;white-space:nowrap}
+.ti .s{color:var(--mut);font-size:12.5px;margin-top:2px}
+.ti .s b{font-weight:650;color:var(--c);font-size:11px;letter-spacing:.02em}
+.tl .empty{color:var(--mut);font-size:14px;padding:4px 0}
+/* settings sheet */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sheet{width:100%;max-width:420px;border-radius:28px;padding:24px;box-shadow:0 30px 90px rgba(0,0,0,.45);animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.shh{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.shh .chip{width:44px;height:44px}.shh .chip svg{width:22px;height:22px}
+.shh h3{margin:0;font-size:20px;font-weight:650;letter-spacing:-.02em}
+.shh .muted{font-size:13px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:14px;cursor:pointer;background:var(--bg2);border-radius:16px;padding:13px 14px}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw input:checked{background:var(--ok)}.sw input:checked::before{transform:translateX(20px)}
+.shnote{color:var(--mut);font-size:12.5px;margin:10px 2px 18px;line-height:1.5}
+.fld{display:block;font-size:12.5px;font-weight:550;color:var(--mut);margin:0 0 12px}
+.fld input{display:block;width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:0;outline:0;background:var(--bg2);color:var(--txt);font:inherit;font-size:15px;transition:box-shadow .15s}
+.fld input:focus{box-shadow:0 0 0 2px var(--info)}
+#setFields{transition:opacity .2s}
+.setmsg{min-height:18px;font-size:13px;font-weight:550;margin:2px 2px 14px}
+.row-end{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row-end .btn{padding:13px 18px;font-size:15px;font-weight:600;background:var(--bg2);box-shadow:none}
+.row-end .btn.big.ok{background:var(--ok);color:#fff}
 </style>
 </head>
 <body>
@@ -219,13 +245,13 @@ footer a{color:var(--mut)}
       </div>
       <div>
         <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px" data-t="lastTests"></div>
-        <div class="list" id="tHist" style="max-height:240px"></div>
+        <div class="tl" id="tHist" style="max-height:260px"></div>
       </div>
     </div>
   </section>
 
   <section class="grid g-2 mt">
-    <div class="card"><h2><span data-t="events"></span> <span class="r muted" id="evCount"></span></h2><div class="list" id="events"></div></div>
+    <div class="card"><h2><span data-t="events"></span> <span class="r muted" id="evCount"></span></h2><div class="tl" id="events"></div></div>
     <div class="card">
       <h2 data-t="device"></h2>
       <dl class="kv" id="device"></dl>
@@ -242,9 +268,9 @@ footer a{color:var(--mut)}
 
 <div class="modal hide" id="setModal" role="dialog" aria-modal="true">
   <div class="card sheet">
-    <h2><span data-t="setTitle"></span></h2>
-    <label class="sw"><input type="checkbox" id="setOn"><span data-t="setLogin"></span></label>
-    <p class="muted" style="font-size:12.5px;margin:6px 0 14px" data-t="setNote"></p>
+    <div class="shh"><span class="chip" style="--c:var(--vio)"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></svg></span><div><h3 data-t="setTitle"></h3><div class="muted" data-t="setSub"></div></div></div>
+    <label class="sw"><span data-t="setLogin"></span><input type="checkbox" id="setOn"></label>
+    <p class="shnote" data-t="setNote"></p>
     <div id="setFields">
       <label class="fld"><span data-t="setUser"></span><input id="setUser" autocomplete="username" maxlength="32"></label>
       <label class="fld"><span data-t="setPass"></span><input id="setPass" type="password" autocomplete="new-password" maxlength="128"></label>
@@ -273,7 +299,7 @@ var I18N = {
     chargeLbl: "charge", chargeEst: "estimated from voltage", driverGuess: "driver guess, not reliable: the dashboard uses the voltage estimate", ofMax: "of maximum power", wOf: "≈ {0} W of {1} W",
     tIn: "Mains input", tOut: "Output", tFreq: "Frequency", tPower: "Estimated power", tBatt: "Battery", tRun: "Runtime",
     nominal: "nominal {0}", regulated: "regulated by the UPS", pctOf: "{0}% of {1} W", estByUps: "estimated by the UPS", notReported: "not reported by this UPS", na: "n/a",
-    battSupplying: "powering the load", setTitle: "Access", setLogin: "Require username and password", setNote: "Off by default. When on, the browser asks for these credentials to open the dashboard. Forgot them? Delete the .auth file in the data folder and restart the container.",
+    battSupplying: "powering the load", setTitle: "Access", setSub: "Protect the dashboard", setLogin: "Require username and password", setNote: "Off by default. When on, the browser asks for these credentials to open the dashboard. Forgot them? Delete the .auth file in the data folder and restart the container.",
     setUser: "Username", setPass: "Password (at least 6 characters)", setPass2: "Repeat password", cancel: "Cancel", save: "Save",
     setErrUser: "Username: letters, numbers, dot, dash or underscore only.", setErrPass: "The password must be at least 6 characters.", setErrMatch: "The passwords do not match.",
     setOkOn: "Saved. Reloading: your browser will ask for the username and password.", setOkOff: "Saved: login turned off.", setErr: "Could not save ({0}).", setNow: "Currently on for user \"{0}\".",
@@ -317,7 +343,7 @@ var I18N = {
     chargeLbl: "carica", chargeEst: "stimata dalla tensione", driverGuess: "stima del driver, non affidabile: il pannello usa la stima dalla tensione", ofMax: "della potenza massima", wOf: "≈ {0} W su {1} W",
     tIn: "Rete in ingresso", tOut: "Uscita", tFreq: "Frequenza", tPower: "Potenza stimata", tBatt: "Batteria", tRun: "Autonomia",
     nominal: "nominale {0}", regulated: "stabilizzata dall'UPS", pctOf: "{0}% di {1} W", estByUps: "stimata dall'UPS", notReported: "l'UPS non la comunica", na: "n.d.",
-    battSupplying: "sta alimentando il carico", setTitle: "Accesso", setLogin: "Richiedi nome utente e password", setNote: "Spento di default. Se lo attivi, il browser chiede queste credenziali per aprire il pannello. Le hai dimenticate? Cancella il file .auth nella cartella dei dati e riavvia il container.",
+    battSupplying: "sta alimentando il carico", setTitle: "Accesso", setSub: "Proteggi il pannello", setLogin: "Richiedi nome utente e password", setNote: "Spento di default. Se lo attivi, il browser chiede queste credenziali per aprire il pannello. Le hai dimenticate? Cancella il file .auth nella cartella dei dati e riavvia il container.",
     setUser: "Nome utente", setPass: "Password (almeno 6 caratteri)", setPass2: "Ripeti la password", cancel: "Annulla", save: "Salva",
     setErrUser: "Nome utente: solo lettere, numeri, punto, trattino o trattino basso.", setErrPass: "La password deve avere almeno 6 caratteri.", setErrMatch: "Le due password non coincidono.",
     setOkOn: "Salvato. Ricarico: il browser ti chiederà nome utente e password.", setOkOff: "Salvato: login disattivato.", setErr: "Impossibile salvare ({0}).", setNow: "Ora è attivo per l'utente \"{0}\".",
@@ -455,7 +481,7 @@ function applyStatic() {
 }
 
 // ---------- theme / language ----------
-var theme = localStorage.getItem("upsTheme") || "light";
+var theme = localStorage.getItem("nutletTheme") || "dark";
 document.documentElement.setAttribute("data-theme", theme);
 // ---------- settings: optional login ----------
 function setMsg(txt, bad) { var m = $("setMsg"); m.textContent = txt || ""; m.style.color = bad ? "var(--bad)" : "var(--ok)"; }
@@ -494,7 +520,7 @@ document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("s
 $("themeBtn").onclick = function () {
   theme = theme === "dark" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("upsTheme", theme); redrawAll(); renderGauges();
+  localStorage.setItem("nutletTheme", theme); redrawAll(); renderGauges();
 };
 $("langBtn").onclick = function () {
   LANG = LANG === "it" ? "en" : "it"; localStorage.setItem("upsLang", LANG);
@@ -656,19 +682,23 @@ function renderVars(v) {
 }
 $("q").oninput = function () { if (last) renderVars(last.vars || {}); };
 
+function tlItem(c, icon, main, sub, time) {
+  return '<div class="ti" style="--c:var(' + c + ')"><span class="ic"><svg viewBox="0 0 24 24">' + ICONS[icon] + '</svg></span><div class="b"><div class="m"><span>' + main + '</span><span class="t">' + time + '</span></div><div class="s">' + sub + "</div></div></div>";
+}
 function renderEvents() {
   var list = events.slice().reverse().slice(0, 200);
   $("evCount").textContent = events.length ? t("eventsN", events.length) : "";
   $("events").innerHTML = list.map(function (e) {
-    var si = statusInfo(e.to), cls = si.c === "--ok" ? "ok" : si.c === "--warn" ? "warn" : si.c === "--bad" ? "bad" : "info", txt;
+    var si = statusInfo(e.to), txt;
     if (!e.from) txt = t("monStarted", si.title);
     else if (e.to === "COMMLOST") txt = t("commLost");
     else if (e.from === "COMMLOST") txt = t("commBack", si.title);
     else if (has(e.to, "OB") && !has(e.from, "OB") && !has(e.to, "CAL")) txt = t("powerFail");
     else if (has(e.to, "OL") && has(e.from, "OB") && !has(e.from, "CAL")) txt = t("powerBack");
     else txt = si.title;
-    return '<div class="row"><span class="tag ' + cls + '">' + esc(e.to.replace("COMMLOST", "OFFLINE")) + "</span>" + esc(txt) + '<span class="t">' + when(e.t) + "</span></div>";
-  }).join("") || '<div class="row muted">' + t("noEvents") + "</div>";
+    var ic = !e.from ? "plug" : has(e.to, "OL") && !has(e.to, "CAL") && e.to !== "COMMLOST" ? "ok" : si.icon;
+    return tlItem(si.c, ic, esc(txt), '<b>' + esc(e.to.replace("COMMLOST", "OFFLINE")) + "</b>", when(e.t));
+  }).join("") || '<div class="empty">' + t("noEvents") + "</div>";
 }
 
 function obSince() {
@@ -840,9 +870,9 @@ function loadTests() {
   if (!CFG.tests) return;
   get("data/tests.csv").then(function (txt) {
     var l = txt.split("\n").filter(Boolean).reverse().slice(0, 30);
-    $("tHist").innerHTML = l.map(function (x) { var p = x.split(","), v = VERD[p[2]] || VERD.unknown, cls = p[2] === "ok" ? "ok" : p[2] === "warn" ? "warn" : p[2] === "ko" ? "bad" : "info";
-      return '<div class="row"><span class="tag ' + cls + '">' + t(v[1]) + "</span>" + (p[1] === "quick" ? t("rQuick") : t("rMinute")) + ' <span class="muted">· ' + t("minV", fmt(num(p[4]), 0)) + '</span><span class="t">' + when(+p[0]) + "</span></div>"; }).join("") || '<div class="row muted">' + t("noTests") + "</div>";
-  }).catch(function () { $("tHist").innerHTML = '<div class="row muted">' + t("noTests") + "</div>"; });
+    $("tHist").innerHTML = l.map(function (x) { var p = x.split(","), v = VERD[p[2]] || VERD.unknown, k = p[2] === "ok" ? ["--ok", "ok"] : p[2] === "warn" ? ["--warn", "bat"] : p[2] === "ko" ? ["--bad", "x"] : ["--info", "plug"];
+      return tlItem(k[0], k[1], p[1] === "quick" ? t("rQuick") : t("rMinute"), '<b>' + t(v[1]) + "</b> · " + t("minV", fmt(num(p[4]), 0)), when(+p[0])); }).join("") || '<div class="empty">' + t("noTests") + "</div>";
+  }).catch(function () { $("tHist").innerHTML = '<div class="empty">' + t("noTests") + "</div>"; });
 }
 
 // ---------- charts (drawn by the browser) ----------
