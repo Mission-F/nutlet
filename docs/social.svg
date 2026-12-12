@@ -1,17 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecfdf5"/><stop offset="1" stop-color="#eff6ff"/></linearGradient>
-    <linearGradient id="nut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
-    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+    <radialGradient id="sbg" cx=".3" cy=".45" r=".9"><stop offset="0" stop-color="#1b1f1d"/><stop offset=".6" stop-color="#0e0e10"/><stop offset="1" stop-color="#09090a"/></radialGradient>
+    <linearGradient id="sline" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#40c8e0"/><stop offset="1" stop-color="#30d158"/></linearGradient>
   </defs>
-  <rect width="1280" height="640" fill="url(#bg)"/>
-  <g transform="translate(110 150) scale(0.66)">
-    <path d="M452 256 354 425.7H158L60 256 158 86.3H354Z" fill="url(#nut)" stroke="url(#nut)" stroke-width="56" stroke-linejoin="round"/>
-    <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="10"/>
-    <circle cx="256" cy="256" r="118" fill="#ffffff"/>
-    <path d="M281 146 197 272h55l-23 96 88-134h-57z" fill="url(#bolt)" stroke="#f59e0b" stroke-width="6" stroke-linejoin="round"/>
-  </g>
-  <text x="510" y="300" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="120" font-weight="700" fill="#0f172a">Nutlet</text>
-  <text x="514" y="368" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="38" fill="#475569">Tiny web dashboard for NUT UPS servers</text>
-  <text x="514" y="428" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#059669">~1 MB RAM · busybox only · light and complete</text>
+  <rect width="1280" height="640" fill="url(#sbg)"/>
+  <g transform="translate(120 170) scale(0.586)">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26262b"/>
+      <stop offset="1" stop-color="#0b0b0d"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".52" r=".42">
+      <stop offset="0" stop-color="#30d158" stop-opacity=".34"/>
+      <stop offset=".55" stop-color="#40c8e0" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#40c8e0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#40c8e0"/>
+      <stop offset="1" stop-color="#30d158"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d4f8de"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <!-- app tile -->
+  <rect width="512" height="512" rx="116" fill="url(#tile)"/>
+  <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="6"/>
+  <rect width="512" height="512" rx="116" fill="url(#halo)"/>
+  <!-- nut: glowing hexagon outline -->
+  <path d="M406 256 331 386H181L106 256 181 126H331Z" fill="none" stroke="url(#ring)" stroke-width="34" stroke-linejoin="round" opacity=".75" filter="url(#glow)"/>
+  <path d="M406 256 331 386H181L106 256 181 126H331Z" fill="none" stroke="url(#ring)" stroke-width="30" stroke-linejoin="round"/>
+  <!-- bolt -->
+  <path d="M284 164 206 274h50l-20 78 80-114h-52z" fill="#30d158" opacity=".55" filter="url(#glow)"/>
+  <path d="M284 164 206 274h50l-20 78 80-114h-52z" fill="url(#bolt)" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+</g>
+  <text x="500" y="300" font-family="-apple-system, SF Pro Display, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="116" font-weight="700" letter-spacing="-3" fill="#f5f5f7">Nutlet</text>
+  <text x="504" y="364" font-family="-apple-system, SF Pro Text, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="36" fill="#8e8e93">Tiny web dashboard for NUT UPS servers</text>
+  <rect x="504" y="400" width="120" height="6" rx="3" fill="url(#sline)"/>
+  <text x="504" y="460" font-family="-apple-system, SF Pro Text, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#30d158">~1 MB RAM · busybox only · light and complete</text>
 </svg>
