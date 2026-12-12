@@ -176,6 +176,13 @@ footer a{color:var(--mut)}
 .row-end{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row-end .btn{padding:13px 18px;font-size:15px;font-weight:600;background:var(--bg2);box-shadow:none}
 .row-end .btn.big.ok{background:var(--ok);color:#fff}
+.btn.dz{color:var(--bad)}
+.dlist{margin:0 0 16px;padding-left:18px;color:var(--mut);font-size:13px;line-height:1.5}.dlist li{margin-bottom:6px}
+.row-end .btn.hold{position:relative;overflow:hidden;background:var(--bad);color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+.btn.hold:disabled{opacity:.4}
+.btn.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.3)}
+.btn.hold.go i{width:100%;transition:width 2s linear}
+.btn.hold span{position:relative}
 </style>
 </head>
 <body>
@@ -240,6 +247,8 @@ footer a{color:var(--mut)}
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn big ok" id="tQuick">▶ <span data-t="quickTest"></span></button>
           <button class="btn big" id="tMinute">▶ <span data-t="minuteTest"></span></button>
+          <button class="btn big" id="tLong">▶ <span data-t="longTest"></span></button>
+          <button class="btn big dz hide" id="tDeep">⚠ <span data-t="deepTest"></span></button>
           <button class="btn big bad" id="tStop" style="display:none">■ <span data-t="stop"></span></button>
         </div>
         <div id="tResult" class="tres"></div>
@@ -281,6 +290,14 @@ footer a{color:var(--mut)}
     <div class="row-end"><button class="btn" id="setCancel" data-t="cancel"></button><button class="btn big ok" id="setSave" data-t="save"></button></div>
   </div>
 </div>
+<div class="modal hide" id="deepModal" role="dialog" aria-modal="true">
+  <div class="card sheet">
+    <div class="shh"><span class="chip" style="--c:var(--bad)"><svg viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4Z"/><path d="M12 10v4M12 16.8h.01"/></svg></span><div><h3 data-t="dpTitle"></h3><div class="muted" data-t="dpSub"></div></div></div>
+    <ul class="dlist"><li data-t="dpP1"></li><li data-t="dpP2"></li><li data-t="dpP3"></li></ul>
+    <label class="sw"><span data-t="dpAck"></span><input type="checkbox" id="dpAck"></label>
+    <div class="row-end" style="margin-top:18px"><button class="btn" id="dpCancel" data-t="cancel"></button><button class="btn hold" id="dpHold" disabled><i></i><span data-t="dpHold"></span></button></div>
+  </div>
+</div>
 <script>
 "use strict";
 // ================= translations =================
@@ -290,8 +307,19 @@ var I18N = {
     planNote: "Timers start when the UPS goes on battery. If power comes back first, nothing shuts down.",
     load: "Load", temperature: "Temperature", internal: "inside the UPS", charts: "Charts", voltages: "Voltages", input: "Input", output: "Output",
     charge: "Charge", voltage: "Voltage", tempFreq: "Temperature & frequency", batteryTest: "Battery test", loadStaysOn: "the load stays powered",
-    testIntro: "The UPS runs on batteries alone for a few seconds while the dashboard checks that the voltage holds up. The result appears below.",
-    quickTest: "Quick test · 10 s", minuteTest: "1-minute test", stop: "Stop", lastTests: "Recent tests", events: "Events", device: "Device",
+    testIntro: "The UPS runs on batteries alone while the dashboard checks that the voltage holds up; the load stays powered. Tests stop by themselves if the voltage drops too far. The 10-minute test is good every 1–3 months.",
+    quickTest: "Quick test · 10 s", minuteTest: "1-minute test", longTest: "10-minute test", deepTest: "Deep test",
+    long: "10-minute test", deep: "Deep test", rLong: "10 minutes", rDeep: "Deep", starting: "Starting the test…", progress: "{0} of {1}", deepProg: "{0} on battery so far",
+    liveV: "Battery {0} V · lowest {1} V", liveStop: "stops by itself below {0} V", liveDeep: "the UPS stops it at {0} V (reserve)",
+    deepDetail: "The batteries held for {0} with this load · {1} V at rest → {2} V at the end",
+    c_autostop: "Voltage reached the safety threshold, so the test stopped early", c_stopped: "Stopped by you; the battery held up until then",
+    c_deep: "Deep test completed: the UPS stopped at the reserve level and went back to mains", c_deepshort: "The batteries reached the reserve in under 10 minutes",
+    c_timeout: "Still holding at the time limit, so the test was stopped", c_nodeep: "Deep test is not enabled (DEEP_TEST=on)", c_confirm: "Confirmation missing",
+    dpTitle: "Deep test", dpSub: "Runs the batteries down to the reserve",
+    dpP1: "The UPS runs on batteries until they reach the reserve level, then goes back to mains by itself. The load stays powered the whole time.",
+    dpP2: "With a light load it can take several hours. It measures the real runtime.",
+    dpP3: "It wears the batteries, and they need many hours to recharge: until then a real blackout would last less. Do it rarely, at most once or twice a year.",
+    dpAck: "I understand, I want to run it", dpHold: "Hold to start", stop: "Stop", lastTests: "Recent tests", events: "Events", device: "Device",
     clients: "Connected computers", clientsNote: "they receive the shutdown order", allData: "All UPS data", search: "Search…",
     thName: "Name", thValue: "Value", thNut: "NUT variable", footer: "Refresh every 5 s · 7-day history",
     live: "live", stale: "data stale for {0}", unreachable: "dashboard unreachable", waiting: "waiting for data…",
@@ -312,7 +340,7 @@ var I18N = {
     powerFail: "Power failure: running on battery", powerBack: "Power restored: back on mains",
     histBuilding: "Building history: a point every 30 seconds",
     bannerNoNut: "⚠ No answer from the NUT server ({0}). Check that the UPS service is running.", bannerOB: "⚡ Mains power is out: the UPS is running the load on battery.",
-    bannerCal: "🔋 Battery test in progress: the UPS runs on battery for a few seconds, this is normal.",
+    bannerCal: "🔋 Battery test in progress: the UPS is running on battery, this is normal and the load stays powered.",
     sOk: "All good", sOkDesc: "Running on mains, output protected.", sOkChg: "Running on mains · batteries charging.",
     sNoComm: "No communication", sNoCommDesc: "The NUT server does not answer or the UPS is not connected.", sLB: "Battery low", sLBDesc: "Connected computers are about to shut down.",
     sFSD: "Forced shutdown", sFSDDesc: "Connected computers are shutting down.", sOB: "On battery", sOBDesc: "Mains power is out: the load is running on batteries.",
@@ -321,7 +349,7 @@ var I18N = {
     runningTest: "{0} running…", quick: "Quick test", minute: "1-minute test", elapsed: "{0} s elapsed · about {1} s plus a few seconds to check",
     vOk: "Battery OK", vWarn: "Keep an eye on it", vKo: "Battery problem", vUnknown: "Result not confirmed", notRun: "Test not run", noAnswer: "No answer",
     noAnswerDesc: "The dashboard did not get the result. Reload the page in a minute.",
-    resDetail: "Battery voltage: {0} V at rest → lowest {1} V during the test (low-battery threshold {2} V) · {3} s",
+    resDetail: "Battery voltage: {0} V at rest → lowest {1} V during the test (low-battery threshold {2} V) · {3}",
     c_good: "The batteries handled the test well", c_low: "Voltage dropped close to the low-battery threshold", c_lb: "The battery went low during the test",
     c_rb: "The UPS reports batteries that need replacing", c_nostart: "The UPS did not report that the test started",
     c_method: "Method not allowed", c_notallowed: "Command not allowed", c_nouser: "No NUT user configured for tests", c_busy: "A test is already running",
@@ -334,8 +362,19 @@ var I18N = {
     planNote: "I tempi partono quando l'UPS passa a batteria. Se la corrente torna prima, non si spegne niente.",
     load: "Carico", temperature: "Temperatura", internal: "interna UPS", charts: "Grafici", voltages: "Tensioni", input: "Ingresso", output: "Uscita",
     charge: "Carica", voltage: "Tensione", tempFreq: "Temperatura e frequenza", batteryTest: "Test batteria", loadStaysOn: "il carico resta sempre alimentato",
-    testIntro: "L'UPS lavora per qualche secondo solo con le batterie e il pannello controlla che la tensione regga. Alla fine vedi l'esito qui sotto.",
-    quickTest: "Test rapido · 10 s", minuteTest: "Test da 1 minuto", stop: "Interrompi", lastTests: "Ultimi test", events: "Eventi", device: "Dispositivo",
+    testIntro: "L'UPS lavora solo con le batterie mentre il pannello controlla che la tensione regga; il carico resta sempre alimentato. I test si fermano da soli se la tensione scende troppo. Il test da 10 minuti va bene ogni 1–3 mesi.",
+    quickTest: "Test rapido · 10 s", minuteTest: "Test da 1 minuto", longTest: "Test da 10 minuti", deepTest: "Test profondo",
+    long: "Test da 10 minuti", deep: "Test profondo", rLong: "10 minuti", rDeep: "Profondo", starting: "Avvio del test…", progress: "{0} su {1}", deepProg: "{0} a batteria finora",
+    liveV: "Batteria {0} V · minima {1} V", liveStop: "si ferma da solo sotto {0} V", liveDeep: "l'UPS lo ferma a {0} V (riserva)",
+    deepDetail: "Le batterie hanno retto {0} con questo carico · {1} V a riposo → {2} V alla fine",
+    c_autostop: "La tensione ha raggiunto la soglia di sicurezza: test fermato in anticipo", c_stopped: "Interrotto da te; fino a quel momento la batteria ha retto",
+    c_deep: "Test profondo completato: l'UPS si è fermato alla riserva ed è tornato sulla rete", c_deepshort: "Le batterie sono arrivate alla riserva in meno di 10 minuti",
+    c_timeout: "Reggeva ancora allo scadere del tempo massimo: test fermato", c_nodeep: "Test profondo non abilitato (DEEP_TEST=on)", c_confirm: "Manca la conferma",
+    dpTitle: "Test profondo", dpSub: "Scarica le batterie fino alla riserva",
+    dpP1: "L'UPS va a batteria finché arriva alla riserva, poi torna sulla rete da solo. Il carico resta sempre alimentato.",
+    dpP2: "Con poco carico può durare diverse ore. Serve a misurare l'autonomia reale.",
+    dpP3: "Consuma le batterie e servono molte ore per ricaricarle: nel frattempo un blackout vero durerebbe meno. Fallo di rado, al massimo una o due volte l'anno.",
+    dpAck: "Ho capito, voglio farlo", dpHold: "Tieni premuto per avviare", stop: "Interrompi", lastTests: "Ultimi test", events: "Eventi", device: "Dispositivo",
     clients: "Computer collegati", clientsNote: "ricevono l'ordine di spegnimento", allData: "Tutti i dati dell'UPS", search: "Cerca…",
     thName: "Dato", thValue: "Valore", thNut: "Nome NUT", footer: "Aggiornamento ogni 5 s · storico 7 giorni",
     live: "in diretta", stale: "dati fermi da {0}", unreachable: "pannello non raggiungibile", waiting: "in attesa dei dati…",
@@ -356,7 +395,7 @@ var I18N = {
     powerFail: "Mancanza rete: passaggio a batteria", powerBack: "Rete tornata: di nuovo alimentato da rete",
     histBuilding: "Storico in costruzione: un punto ogni 30 secondi",
     bannerNoNut: "⚠ Nessuna risposta dal server NUT ({0}). Controlla che il servizio UPS sia attivo.", bannerOB: "⚡ Corrente di rete assente: l'UPS sta alimentando il carico a batteria.",
-    bannerCal: "🔋 Test batteria in corso: per qualche secondo l'UPS lavora a batteria, è normale.",
+    bannerCal: "🔋 Test batteria in corso: l'UPS lavora a batteria, è normale e il carico resta alimentato.",
     sOk: "Tutto regolare", sOkDesc: "Alimentato dalla rete, uscita protetta.", sOkChg: "Alimentato dalla rete · batterie in carica.",
     sNoComm: "Nessuna comunicazione", sNoCommDesc: "Il server NUT non risponde o l'UPS non è collegato.", sLB: "Batteria scarica", sLBDesc: "Spegnimento dei computer imminente.",
     sFSD: "Spegnimento forzato", sFSDDesc: "I computer collegati si stanno spegnendo.", sOB: "A batteria", sOBDesc: "Manca la corrente di rete: il carico è alimentato dalle batterie.",
@@ -365,7 +404,7 @@ var I18N = {
     runningTest: "{0} in corso…", quick: "Test rapido", minute: "Test da 1 minuto", elapsed: "{0} s trascorsi · circa {1} s più qualche secondo per la verifica",
     vOk: "Batteria OK", vWarn: "Da tenere d'occhio", vKo: "Problema batterie", vUnknown: "Esito non confermato", notRun: "Test non eseguito", noAnswer: "Nessuna risposta",
     noAnswerDesc: "Il pannello non ha ricevuto l'esito. Ricarica la pagina tra un minuto.",
-    resDetail: "Tensione batteria: {0} V a riposo → minima {1} V durante il test (soglia di scarica {2} V) · {3} s",
+    resDetail: "Tensione batteria: {0} V a riposo → minima {1} V durante il test (soglia di scarica {2} V) · {3}",
     c_good: "Le batterie hanno retto bene il test", c_low: "La tensione è scesa vicino alla soglia di batteria scarica", c_lb: "Durante il test la batteria è risultata scarica",
     c_rb: "L'UPS segnala batterie da sostituire", c_nostart: "L'UPS non ha segnalato l'avvio del test",
     c_method: "Metodo non ammesso", c_notallowed: "Comando non ammesso", c_nouser: "Utente NUT per i test non configurato", c_busy: "C'è già un test in corso",
@@ -477,6 +516,7 @@ function applyStatic() {
   $("themeBtn").title = t("theme");
   $("langBtn").textContent = LANG === "it" ? "EN" : "IT";
   $("testCard").classList.toggle("hide", !CFG.tests);
+  $("tDeep").classList.toggle("hide", !(CFG.tests && CFG.deep_test));
   $("gearBtn").classList.toggle("hide", CFG.settings === false);
   buildRanges();
 }
@@ -516,7 +556,7 @@ $("setSave").onclick = function () {
       setTimeout(function () { location.reload(); }, 2200);
     }).catch(function () { $("setSave").disabled = false; setMsg(t("setErr", ["network"]), true); });
 };
-document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("setModal").classList.add("hide"); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { $("setModal").classList.add("hide"); $("deepModal").classList.add("hide"); } });
 
 $("themeBtn").onclick = function () {
   theme = theme === "dark" ? "light" : "dark";
@@ -843,36 +883,85 @@ function renderFlow(ok, st, v) {
 
 // ---------- battery test ----------
 var VERD = {ok: ["✓", "vOk", "--ok"], warn: ["!", "vWarn", "--warn"], ko: ["✕", "vKo", "--bad"], unknown: ["?", "vUnknown", "--info"]};
-var testing = false, tStart = 0, tTimer = null;
+var testing = false, tMine = 0, tPoll = null, tWait = 0;
+function dur(x) {
+  x = Math.max(0, Math.round(x || 0));
+  if (x < 90) return x + " s";
+  var h = Math.floor(x / 3600), m = Math.round((x % 3600) / 60);
+  if (m === 60) { h++; m = 0; }
+  return h ? h + " h " + m + " min" : m + " min";
+}
+function mmss(x) { x = Math.max(0, Math.round(x || 0)); return Math.floor(x / 60) + ":" + pad(x % 60); }
 function showRes(icon, col, title, text) {
   var el = $("tResult"); el.className = "tres show"; el.style.borderColor = col || "";
-  el.innerHTML = '<div class="ic" style="background:' + (col || css("--info")) + "22;color:" + (col || css("--info")) + '">' + icon + '</div><div><h4' + (col ? ' style="color:' + col + '"' : "") + ">" + title + "</h4><p>" + text + "</p></div>";
+  el.innerHTML = '<div class="ic" style="background:' + (col || css("--info")) + "22;color:" + (col || css("--info")) + '">' + icon + '</div><div style="flex:1;min-width:0"><h4' + (col ? ' style="color:' + col + '"' : "") + ">" + title + "</h4><p>" + text + "</p></div>";
 }
-function runTest(kind) {
+function setTesting(on) {
+  testing = on;
+  ["tQuick", "tMinute", "tLong", "tDeep"].forEach(function (k) { $(k).disabled = on; });
+  $("tStop").style.display = on ? "" : "none";
+  if (!on) clearTimeout(tPoll);
+}
+function noAnswer() { setTesting(false); showRes("?", css("--warn"), t("noAnswer"), t("noAnswerDesc")); }
+function showProgress(d) {
+  var deep = d.kind === "deep", frac = deep ? (d.v0 > d.vlow ? (d.v0 - d.v) / (d.v0 - d.vlow) : 0) : (d.len ? d.el / d.len : 0);
+  frac = Math.max(0.02, Math.min(1, frac));
+  showRes('<div class="spin"></div>', null, t("runningTest", t(d.kind)),
+    (deep ? t("deepProg", dur(d.el)) : t("progress", mmss(d.el), mmss(d.len))) + "<br>" + t("liveV", fmt(d.v, 0), fmt(d.vmin, 0)) + " · " +
+    (deep ? t("liveDeep", fmt(d.vlow, 0)) : t("liveStop", fmt(d.stopv, 0))) +
+    '<span class="bar" style="display:block"><i style="width:' + (frac * 100).toFixed(1) + '%;background:var(--info)"></i></span>');
+}
+function showDone(d) {
+  var v = VERD[d.verdict] || VERD.unknown;
+  showRes(v[0], css(v[2]), t(v[1]), esc(t("c_" + d.code)) + ".<br>" +
+    (d.kind === "deep" ? t("deepDetail", dur(d.duration), fmt(d.v0, 0), fmt(d.vmin, 0)) : t("resDetail", fmt(d.v0, 0), fmt(d.vmin, 0), fmt(d.vlow, 0), dur(d.duration))));
+}
+// follows data/test.json: the test runs on the server, so a reload (or another device) picks it up
+function pollTest() {
+  clearTimeout(tPoll);
+  get("data/test.json").then(function (x) { return JSON.parse(x); }).then(function (d) {
+    var stale = last && d.upd && last.ts - d.upd > 40;
+    if (d.state === "running" && !stale) {
+      if (!testing) setTesting(true);
+      tMine = d.ts; showProgress(d); tPoll = setTimeout(pollTest, 2000); return;
+    }
+    if (!testing) return;
+    if (d.state === "done" && d.ts === tMine) { setTesting(false); showDone(d); loadTests(); return; }
+    if (Date.now() - tWait < 15000) tPoll = setTimeout(pollTest, 2000); else noAnswer();
+  }).catch(function () { if (testing) { if (Date.now() - tWait < 15000) tPoll = setTimeout(pollTest, 2000); else noAnswer(); } });
+}
+function runTest(kind, body) {
   if (testing) return;
-  testing = true; tStart = Date.now();
-  $("tQuick").disabled = $("tMinute").disabled = true; $("tStop").style.display = "";
-  var tot = kind === "quick" ? 10 : 60;
-  function tick() { showRes('<div class="spin"></div>', null, t("runningTest", t(kind)), t("elapsed", Math.round((Date.now() - tStart) / 1000), tot)); }
-  tick(); tTimer = setInterval(tick, 1000);
-  fetch("cgi-bin/test.cgi?" + kind, {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json"}, body: "{}"}).then(function (r) { return r.json(); }).then(function (d) {
-    endTest();
-    if (!d.ok) { showRes("✕", css("--bad"), t("notRun"), esc(t("c_" + d.code)) + (d.detail ? " (" + esc(d.detail) + ")" : "")); return; }
-    var v = VERD[d.verdict] || VERD.unknown;
-    showRes(v[0], css(v[2]), t(v[1]), esc(t("c_" + d.code)) + ".<br>" + t("resDetail", fmt(d.v0, 0), fmt(d.vmin, 0), fmt(d.vlow, 0), d.duration));
-    loadTests();
-  }).catch(function () { endTest(); showRes("?", css("--warn"), t("noAnswer"), t("noAnswerDesc")); });
+  setTesting(true); tWait = Date.now();
+  showRes('<div class="spin"></div>', null, t("runningTest", t(kind)), t("starting"));
+  fetch("cgi-bin/test.cgi?" + kind, {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json"}, body: body || "{}"}).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.ok) { setTesting(false); showRes("✕", css("--bad"), t("notRun"), esc(t("c_" + d.code)) + (d.detail ? " (" + esc(d.detail) + ")" : "")); return; }
+    tMine = d.ts; tWait = Date.now(); tPoll = setTimeout(pollTest, 1500);
+  }).catch(noAnswer);
 }
-function endTest() { testing = false; clearInterval(tTimer); $("tQuick").disabled = $("tMinute").disabled = false; $("tStop").style.display = "none"; }
 $("tQuick").onclick = function () { runTest("quick"); };
 $("tMinute").onclick = function () { runTest("minute"); };
+$("tLong").onclick = function () { runTest("long"); };
 $("tStop").onclick = function () { fetch("cgi-bin/test.cgi?stop", {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json"}, body: "{}"}).catch(function () {}); };
+// deep test: confirm in a sheet, then hold the button for 2 seconds
+var holdT = null;
+function holdEnd() { clearTimeout(holdT); $("dpHold").classList.remove("go"); }
+$("tDeep").onclick = function () { if (testing) return; $("dpAck").checked = false; $("dpHold").disabled = true; $("deepModal").classList.remove("hide"); };
+$("dpAck").onchange = function () { $("dpHold").disabled = !this.checked; };
+$("dpCancel").onclick = function () { holdEnd(); $("deepModal").classList.add("hide"); };
+$("deepModal").onclick = function (e) { if (e.target === this) { holdEnd(); this.classList.add("hide"); } };
+$("dpHold").addEventListener("pointerdown", function (e) {
+  if (this.disabled || !$("dpAck").checked) return;
+  e.preventDefault(); this.classList.add("go");
+  holdT = setTimeout(function () { holdEnd(); $("deepModal").classList.add("hide"); runTest("deep", JSON.stringify({confirm: "DEEP"})); }, 2000);
+});
+["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { $("dpHold").addEventListener(ev, holdEnd); });
 function loadTests() {
   if (!CFG.tests) return;
   get("data/tests.csv").then(function (txt) {
     var l = txt.split("\n").filter(Boolean).reverse().slice(0, 30);
     $("tHist").innerHTML = l.map(function (x) { var p = x.split(","), v = VERD[p[2]] || VERD.unknown, k = p[2] === "ok" ? ["--ok", "ok"] : p[2] === "warn" ? ["--warn", "bat"] : p[2] === "ko" ? ["--bad", "x"] : ["--info", "plug"];
-      return tlItem(k[0], k[1], p[1] === "quick" ? t("rQuick") : t("rMinute"), '<b>' + t(v[1]) + "</b> · " + t("minV", fmt(num(p[4]), 0)), when(+p[0])); }).join("") || '<div class="empty">' + t("noTests") + "</div>";
+      return tlItem(k[0], k[1], {quick: t("rQuick"), minute: t("rMinute"), long: t("rLong"), deep: t("rDeep")}[p[1]] || p[1], '<b>' + t(v[1]) + "</b> · " + (p[1] === "deep" ? dur(+p[5]) + " · " : "") + t("minV", fmt(num(p[4]), 0)), when(+p[0])); }).join("") || '<div class="empty">' + t("noTests") + "</div>";
   }).catch(function () { $("tHist").innerHTML = '<div class="empty">' + t("noTests") + "</div>"; });
 }
 
@@ -1004,7 +1093,7 @@ get("data/config.json").then(function (x) { try { var c = JSON.parse(x); for (va
   LANG = saved || (CFG.lang === "it" || CFG.lang === "en" ? CFG.lang : ((navigator.language || "en").toLowerCase().indexOf("it") === 0 ? "it" : "en"));
   parseCfg(); applyStatic();
   $("subtitle").textContent = t("waiting"); $("liveTxt").textContent = "…";
-  loadTests();
+  loadTests(); if (CFG.tests) pollTest();
   return loadAll();
 }).then(function () {
   poll();

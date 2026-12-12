@@ -51,7 +51,7 @@ The result is a ~4 MB image (busybox included). On TrueNAS SCALE the container u
 | **Events** | Log of every status change: power failures, returns, lost contact. |
 | **Connected computers** | NUT clients currently logged in (the ones that will receive the shutdown order). |
 | **All UPS data** | Every NUT variable, grouped and translated, searchable. |
-| **Battery test** *(optional)* | One-click quick test (~10 s) or 1-minute test, with a clear **Battery OK / Keep an eye on it / Problem** verdict and a history. |
+| **Battery test** *(optional)* | Quick (~10 s), 1-minute and 10-minute tests with live voltage, an automatic safety stop and a clear **Battery OK / Keep an eye on it / Problem** verdict. An optional deep test measures the real runtime, behind a confirmation. History included. |
 | **Optional login** | Off by default. The ⚙ button lets you set a username and password (see below). |
 | **Extras** | English / Italian (automatic), refined light and dark themes, mobile friendly, Prometheus metrics at `/data/metrics.txt`. |
 
@@ -117,7 +117,9 @@ All settings are environment variables:
 | `UI_LANG` | browser | `en` or `it` |
 | `BATTERY_CHARGE` | `auto` | `auto`: estimate the charge from voltage on Megatec/Q1 drivers, use NUT's value otherwise. `nut`: always NUT's value. `voltage`: always estimate. |
 | `SETTINGS_UI` | `on` | `off` hides the ⚙ button and disables the login settings |
-| `NUT_CMD_USER` / `NUT_CMD_PASS` | – | Enable the battery-test button (see below) |
+| `NUT_CMD_USER` / `NUT_CMD_PASS` | – | Enable the battery-test buttons (see below) |
+| `DEEP_TEST` | `off` | `on` adds the deep test button (see below) |
+| `DEEP_TEST_MAX` | `43200` | Seconds after which a deep test is stopped anyway (12 h) |
 | `PORT` | `8098` | Port inside the container |
 | `INTERVAL` | `10` | Seconds between reads |
 | `HIST_EVERY` | `3` | Store one history point every N reads (default: every 30 s) |
@@ -144,13 +146,20 @@ Then set `NUT_CMD_USER=nutlet` and `NUT_CMD_PASS=…` on the container.
 
 How it works:
 - **Quick test** uses `test.battery.start.quick`, about 10 seconds.
-- **1-minute test** uses `test.battery.start` with 60 s.
+- **1-minute test** and **10-minute test** use `test.battery.start` with 60 s and 600 s.
+- The test runs on the server: you can close the page, and a reload (or another device) shows it in progress, with elapsed time and live voltage.
+- These tests **stop by themselves** if the voltage falls to 95% of the nominal battery voltage (1.90 V per cell), well above the UPS low-battery level.
 - Nutlet follows the UPS status and the battery voltage during the test:
   - **Battery OK** means the UPS ran the test and the voltage stayed well above the low-battery threshold.
   - **Keep an eye on it** means the voltage got close to that threshold.
   - **Problem** means the UPS reported low battery or *replace battery* during the test.
-- Only those three commands can be sent, only one test at a time, and never while already on battery.
-- Deep discharge tests and commands like `load.off` are not exposed, and the NUT user above couldn't run them anyway.
+- Only these commands can be sent, only one test at a time, and never while already on battery. Commands like `load.off` are never exposed.
+
+### Deep test (off by default)
+
+A deep test runs the batteries down to the UPS reserve level, then the UPS goes back to mains by itself. It measures the real runtime with your load, which can take hours. It also wears the batteries and leaves less runtime until they recharge, so run it rarely.
+
+To enable it, add `instcmds = test.battery.start.deep` to the NUT user above and set `DEEP_TEST=on`. The button then opens a warning, and the test starts only after you tick *I understand* and hold the button for 2 seconds. Nutlet stops it anyway after `DEEP_TEST_MAX` seconds.
 
 Your UPS must support these commands. Check with `upscmd -l ups`.
 
@@ -175,7 +184,8 @@ Everything lives in `/app/www/data`, also reachable over HTTP:
 | `now.json` | Current variables, connected clients, available commands |
 | `history.csv` | `ts,input_v,output_v,load,charge,temp,freq,battery_v,status` |
 | `events.csv` | `ts,previous_status,new_status` |
-| `tests.csv` | Battery test results |
+| `tests.csv` | Battery test results: `ts,kind,verdict,v_rest,v_min,seconds,reason` |
+| `test.json` | The running or last battery test |
 | `metrics.txt` | Prometheus text format (`ups_*` gauges) |
 
 ## Security notes

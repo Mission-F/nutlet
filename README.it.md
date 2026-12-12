@@ -54,7 +54,7 @@ Su TrueNAS SCALE il container usa circa **1,2 MiB di RAM** e lo 0% di CPU.
 - **I grafici** di tensioni, carico, batteria, temperatura e frequenza, da 1 ora a 7 giorni, con i periodi a batteria evidenziati.
 - **Il piano di spegnimento**: chi si spegne e dopo quanto, con il conto alla rovescia durante un blackout.
 - **Gli eventi**, i computer collegati e tutti i dati dell'UPS, con la ricerca.
-- **Il test batteria** con un clic (opzionale) ed esito chiaro: *Batteria OK*, *Da tenere d'occhio* o *Problema batterie*.
+- **Il test batteria** (opzionale): rapido, da 1 minuto e da 10 minuti, con tensione dal vivo, stop automatico di sicurezza ed esito chiaro: *Batteria OK*, *Da tenere d'occhio* o *Problema batterie*. In più, se lo attivi, il test profondo per misurare l'autonomia reale, protetto da una conferma.
 - **Il login opzionale** con il pulsante ⚙ (spento di default).
 - **Le metriche Prometheus**.
 
@@ -83,7 +83,16 @@ Va in `upsd.users`, oppure su TrueNAS in *Servizi → UPS → Utenti extra*:
 ```
 
 Poi imposta `NUT_CMD_USER=nutlet` e `NUT_CMD_PASS=…` nel container.
-Il test a scarica profonda e comandi come `load.off` non sono mai disponibili.
+
+- Il test gira sul server: puoi chiudere la pagina, e riaprendola lo ritrovi in corso.
+- I test rapido, da 1 e da 10 minuti **si fermano da soli** se la tensione scende al 95% di quella nominale (1,90 V per elemento), ben sopra la riserva dell'UPS.
+- Comandi come `load.off` non sono mai disponibili.
+
+### Test profondo (spento di default)
+
+Scarica le batterie fino alla riserva dell'UPS, che poi torna sulla rete da solo. Misura l'autonomia reale con il tuo carico e può durare ore. Consuma le batterie e, finché non si ricaricano, un blackout vero durerebbe meno: fallo di rado.
+
+Per attivarlo aggiungi `instcmds = test.battery.start.deep` all'utente NUT e imposta `DEEP_TEST=on`. Il pulsante apre un avviso: il test parte solo se spunti *Ho capito* e tieni premuto il pulsante per 2 secondi. Nutlet lo ferma comunque dopo `DEEP_TEST_MAX` secondi (di base 12 ore).
 
 ## Login (opzionale)
 
