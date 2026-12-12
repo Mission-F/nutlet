@@ -96,9 +96,10 @@ running() {
 }
 
 monitor() {
-  v=$V0; vmin=$V0; seen=0; quiet=0; lb=0; rb=0; why=""
+  v=$V0; vmin=$V0; seen=0; quiet=0; lb=0; rb=0; why=""; el=0
   while :; do
-    sleep $INT
+    # every 2 s at first, then every $INT s (5 s for the hours-long deep test)
+    if [ $el -lt 30 ]; then sleep 2; else sleep $INT; fi
     el=$(( $(date +%s) - start ))
     s=$(vars | pick)
     case "$s" in
@@ -127,7 +128,7 @@ monitor() {
   set -- $(awk -v k="$KIND" -v seen=$seen -v lb=$lb -v rb=$rb -v why="$why" -v vmin="$vmin" -v low="$VLOW" -v high="$VHIGH" -v dur=$dur 'BEGIN {
     warn = (high > low) ? low + (high - low) * 0.25 : 0
     if (rb)                 r = "ko rb"
-    else if (!seen)         r = "unknown nostart"
+    else if (!seen)         r = (why == "stopped") ? "ok stopped" : "unknown nostart"
     else if (k == "deep") {
       if (why == "stopped") r = "ok stopped"
       else if (why == "timeout") r = "ok timeout"
