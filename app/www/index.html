@@ -310,13 +310,13 @@ var I18N = {
     testIntro: "The UPS runs on batteries alone while the dashboard checks that the voltage holds up; the load stays powered. Tests stop by themselves if the voltage drops too far. The 10-minute test is good every 1–3 months.",
     quickTest: "Quick test · 10 s", minuteTest: "1-minute test", longTest: "10-minute test", deepTest: "Deep test",
     long: "10-minute test", deep: "Deep test", rLong: "10 minutes", rDeep: "Deep", starting: "Starting the test…", progress: "{0} of {1}", deepProg: "{0} on battery so far",
-    liveV: "Battery {0} V · lowest {1} V", liveStop: "stops by itself below {0} V", liveDeep: "the UPS stops it at {0} V (reserve)",
+    liveV: "Battery {0} V · lowest {1} V", liveStop: "stops by itself below {0} V", liveDeep: "the UPS ends it by itself, at the latest at {0} V (reserve)",
     deepDetail: "The batteries held for {0} with this load · {1} V at rest → {2} V at the end",
     c_autostop: "Voltage reached the safety threshold, so the test stopped early", c_stopped: "Stopped by you; the battery held up until then",
-    c_deep: "Deep test completed: the UPS stopped at the reserve level and went back to mains", c_deepshort: "The batteries reached the reserve in under 10 minutes",
+    c_deep: "Deep test completed: the UPS ended the test at {0} V (reserve {1} V) and went back to mains", c_deepshort: "The UPS ended the deep test in under 10 minutes",
     c_timeout: "Still holding at the time limit, so the test was stopped", c_nodeep: "Deep test is not enabled (DEEP_TEST=on)", c_confirm: "Confirmation missing",
-    dpTitle: "Deep test", dpSub: "Runs the batteries down to the reserve",
-    dpP1: "The UPS runs on batteries until they reach the reserve level, then goes back to mains by itself. The load stays powered the whole time.",
+    dpTitle: "Deep test", dpSub: "Discharges the batteries deeply",
+    dpP1: "The UPS runs on batteries until it ends the test by itself (at the latest at the reserve level), then goes back to mains. The load stays powered the whole time.",
     dpP2: "With a light load it can take several hours. It measures the real runtime.",
     dpP3: "It wears the batteries, and they need many hours to recharge: until then a real blackout would last less. Do it rarely, at most once or twice a year.",
     dpAck: "I understand, I want to run it", dpHold: "Hold to start", stop: "Stop", lastTests: "Recent tests", events: "Events", device: "Device",
@@ -365,13 +365,13 @@ var I18N = {
     testIntro: "L'UPS lavora solo con le batterie mentre il pannello controlla che la tensione regga; il carico resta sempre alimentato. I test si fermano da soli se la tensione scende troppo. Il test da 10 minuti va bene ogni 1–3 mesi.",
     quickTest: "Test rapido · 10 s", minuteTest: "Test da 1 minuto", longTest: "Test da 10 minuti", deepTest: "Test profondo",
     long: "Test da 10 minuti", deep: "Test profondo", rLong: "10 minuti", rDeep: "Profondo", starting: "Avvio del test…", progress: "{0} su {1}", deepProg: "{0} a batteria finora",
-    liveV: "Batteria {0} V · minima {1} V", liveStop: "si ferma da solo sotto {0} V", liveDeep: "l'UPS lo ferma a {0} V (riserva)",
+    liveV: "Batteria {0} V · minima {1} V", liveStop: "si ferma da solo sotto {0} V", liveDeep: "l'UPS lo termina da solo, al più tardi a {0} V (riserva)",
     deepDetail: "Le batterie hanno retto {0} con questo carico · {1} V a riposo → {2} V alla fine",
     c_autostop: "La tensione ha raggiunto la soglia di sicurezza: test fermato in anticipo", c_stopped: "Interrotto da te; fino a quel momento la batteria ha retto",
-    c_deep: "Test profondo completato: l'UPS si è fermato alla riserva ed è tornato sulla rete", c_deepshort: "Le batterie sono arrivate alla riserva in meno di 10 minuti",
+    c_deep: "Test profondo completato: l'UPS ha terminato il test a {0} V (riserva {1} V) ed è tornato sulla rete", c_deepshort: "L'UPS ha terminato il test profondo in meno di 10 minuti",
     c_timeout: "Reggeva ancora allo scadere del tempo massimo: test fermato", c_nodeep: "Test profondo non abilitato (DEEP_TEST=on)", c_confirm: "Manca la conferma",
-    dpTitle: "Test profondo", dpSub: "Scarica le batterie fino alla riserva",
-    dpP1: "L'UPS va a batteria finché arriva alla riserva, poi torna sulla rete da solo. Il carico resta sempre alimentato.",
+    dpTitle: "Test profondo", dpSub: "Scarica a fondo le batterie",
+    dpP1: "L'UPS va a batteria finché non termina il test da solo (al più tardi quando arriva alla riserva), poi torna sulla rete. Il carico resta sempre alimentato.",
     dpP2: "Con poco carico può durare diverse ore. Serve a misurare l'autonomia reale.",
     dpP3: "Consuma le batterie e servono molte ore per ricaricarle: nel frattempo un blackout vero durerebbe meno. Fallo di rado, al massimo una o due volte l'anno.",
     dpAck: "Ho capito, voglio farlo", dpHold: "Tieni premuto per avviare", stop: "Interrompi", lastTests: "Ultimi test", events: "Eventi", device: "Dispositivo",
@@ -913,7 +913,7 @@ function showProgress(d) {
 }
 function showDone(d) {
   var v = VERD[d.verdict] || VERD.unknown;
-  showRes(v[0], css(v[2]), t(v[1]), esc(t("c_" + d.code)) + ".<br>" +
+  showRes(v[0], css(v[2]), t(v[1]), esc(t("c_" + d.code, fmt(d.vmin, 0), fmt(d.vlow, 0))) + ".<br>" +
     (d.kind === "deep" ? t("deepDetail", dur(d.duration), fmt(d.v0, 0), fmt(d.vmin, 0)) : t("resDetail", fmt(d.v0, 0), fmt(d.vmin, 0), fmt(d.vlow, 0), dur(d.duration))));
 }
 // follows data/test.json: the test runs on the server, so a reload (or another device) picks it up

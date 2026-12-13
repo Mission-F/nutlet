@@ -157,7 +157,7 @@ How it works:
 
 ### Deep test (off by default)
 
-A deep test runs the batteries down to the UPS reserve level, then the UPS goes back to mains by itself. It measures the real runtime with your load, which can take hours. It also wears the batteries and leaves less runtime until they recharge, so run it rarely.
+A deep test discharges the batteries until the UPS ends the test by itself, then the UPS goes back to mains. Many UPSes end it a little above their reserve level, so a real blackout lasts somewhat longer. It measures the runtime with your load, which can take hours. It also wears the batteries and leaves less runtime until they recharge, so run it rarely.
 
 To enable it, add `instcmds = test.battery.start.deep` to the NUT user above and set `DEEP_TEST=on`. The button then opens a warning, and the test starts only after you tick *I understand* and hold the button for 2 seconds. Nutlet stops it anyway after `DEEP_TEST_MAX` seconds.
 

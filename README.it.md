@@ -90,7 +90,7 @@ Poi imposta `NUT_CMD_USER=nutlet` e `NUT_CMD_PASS=…` nel container.
 
 ### Test profondo (spento di default)
 
-Scarica le batterie fino alla riserva dell'UPS, che poi torna sulla rete da solo. Misura l'autonomia reale con il tuo carico e può durare ore. Consuma le batterie e, finché non si ricaricano, un blackout vero durerebbe meno: fallo di rado.
+Scarica le batterie finché l'UPS non termina il test da solo, poi l'UPS torna sulla rete. Molti UPS lo terminano un po' prima della riserva, quindi in un blackout vero l'autonomia è un po' più lunga. Misura l'autonomia con il tuo carico e può durare ore. Consuma le batterie e, finché non si ricaricano, un blackout vero durerebbe meno: fallo di rado.
 
 Per attivarlo aggiungi `instcmds = test.battery.start.deep` all'utente NUT e imposta `DEEP_TEST=on`. Il pulsante apre un avviso: il test parte solo se spunti *Ho capito* e tieni premuto il pulsante per 2 secondi. Nutlet lo ferma comunque dopo `DEEP_TEST_MAX` secondi (di base 12 ore).
 
